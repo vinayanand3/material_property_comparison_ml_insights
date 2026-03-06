@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materials Engineering · Property Comparison Suite</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- HEADER                                                                 -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header">
+    <div class="header-badge">ME</div>
+    <div class="header-text">
+      <div class="header-title">Materials Engineering</div>
+      <div class="header-subtitle">Property Comparison Suite</div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN  (sidebar + content)                                             -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- ── Sidebar navigation ─────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-section-label">Analysis</div>
+
+    <button class="nav-btn active" data-tab="excel">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Excel to Slides
+    </button>
+
+    <button class="nav-btn" data-tab="mechanical">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+      </svg>
+      Mechanical
+    </button>
+
+    <button class="nav-btn" data-tab="chemistry">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v11l-4 4h14l-4-4V3"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+      </svg>
+      Chemistry
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">PowerPoint Tools</div>
+
+    <button class="nav-btn" data-tab="cad">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18M9 21V9"/>
+      </svg>
+      Copy CAD
+    </button>
+
+    <button class="nav-btn" data-tab="boxplots">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6"  y1="20" x2="6"  y2="14"/>
+        <line x1="2"  y1="20" x2="22" y2="20"/>
+      </svg>
+      Copy Boxplots
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Intelligence</div>
+
+    <button class="nav-btn" data-tab="ml">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="5" r="2"/>
+        <circle cx="5"  cy="19" r="2"/>
+        <circle cx="19" cy="19" r="2"/>
+        <path d="M12 7v4M12 11l-5.5 6M12 11l5.5 6"/>
+      </svg>
+      ML Insights
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Help</div>
+
+    <button class="nav-btn" data-tab="help">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2-3 4"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Help
+    </button>
+  </nav>
+
+  <!-- ── Tab content ────────────────────────────────────────────────── -->
+  <div class="content">
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 1 — Excel to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane active" id="pane-excel">
+      <div class="pane-header">
+        <h2>Excel to Slides</h2>
+        <p>Convert an Excel data file into formatted PowerPoint slides using a template.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Input Files</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Excel File</label>
+                <input type="text" id="excel-file" readonly placeholder="Select your Excel file (.xlsx / .xls)…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('excel-file',['Excel Files (*.xlsx;*.xls)','All files (*.*)'])">Browse</button>
+            </div>
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>PowerPoint Template</label>
+                <input type="text" id="excel-pptx" readonly placeholder="Select the template .pptx file…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('excel-pptx',['PowerPoint Files (*.pptx)','All files (*.*)'])">Browse</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="excel-run-btn" onclick="runExcelToPpt()">Generate Slides</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="excel-pb"></div></div>
+          <span class="progress-label" id="excel-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('excel')">Clear</button>
+          </div>
+          <div class="console" id="excel-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 2 — Mechanical Properties
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-mechanical">
+      <div class="pane-header">
+        <h2>Mechanical Properties</h2>
+        <p>Score and rank processes by yield strength, tensile strength, and elongation against specification limits.</p>
+      </div>
+
+      <div class="pane-body">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Input Folder</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files</label>
+                <input type="text" id="mech-folder" readonly placeholder="Select folder with .xlsx process data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('mech-folder')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thickness -->
+        <div class="card">
+          <div class="card-title">Thickness Range (mm)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Minimum (≥)</label>
+              <input type="number" id="mech-t-min" placeholder="e.g. 0.6" step="any">
+            </div>
+            <div class="field">
+              <label>Maximum (&lt;)</label>
+              <input type="number" id="mech-t-max" placeholder="e.g. 0.8" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Spec limits -->
+        <div class="card">
+          <div class="card-title">Specification Limits</div>
+          <div class="card-body grid-4">
+            <div class="field">
+              <label>YP Min (MPa)</label>
+              <input type="number" id="mech-yp-min" placeholder="e.g. 135" step="any">
+            </div>
+            <div class="field">
+              <label>YP Max (MPa)</label>
+              <input type="number" id="mech-yp-max" placeholder="e.g. 225" step="any">
+            </div>
+            <div class="field">
+              <label>TS Min (MPa)</label>
+              <input type="number" id="mech-ts-min" placeholder="e.g. 270" step="any">
+            </div>
+            <div class="field">
+              <label>TS Max (MPa)</label>
+              <input type="number" id="mech-ts-max" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>El Min (%)</label>
+              <input type="number" id="mech-el-min" placeholder="e.g. 41" step="any">
+            </div>
+            <div class="field">
+              <label>El Max (%)</label>
+              <input type="number" id="mech-el-max" placeholder="e.g. 50" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Plot settings + sort -->
+        <div class="card-row">
+          <div class="card" style="flex:2">
+            <div class="card-title">Plot Size  (W × H in inches)</div>
+            <div class="card-body grid-2">
+              <div class="field">
+                <label>Width</label>
+                <input type="number" id="mech-bw" value="10" step="any">
+              </div>
+              <div class="field">
+                <label>Height</label>
+                <input type="number" id="mech-bh" value="2.5" step="any">
+              </div>
+            </div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="card-title">Sort Order</div>
+            <div class="card-body">
+              <div class="field">
+                <label>Rank by score</label>
+                <select id="mech-sort">
+                  <option value="desc">Descending (best first)</option>
+                  <option value="asc">Ascending</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary"   id="mech-run-btn"  onclick="runMechanicalBoxplots()">Generate Box Plots</button>
+          <button class="btn btn-secondary" id="mech-line-btn" onclick="runMechanicalLineGraphs()">Generate Line Graphs</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="mech-pb"></div></div>
+          <span class="progress-label" id="mech-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('mechanical')">Clear</button>
+          </div>
+          <div class="console" id="mech-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 3 — Chemistry Properties
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-chemistry">
+      <div class="pane-header">
+        <h2>Chemistry Properties</h2>
+        <p>Visualise chemical composition (C, Si, Mn, P, S, Ceq) across process routes.</p>
+      </div>
+
+      <div class="pane-body">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Input Folder</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files</label>
+                <input type="text" id="chem-folder" readonly placeholder="Select folder with .xlsx chemistry data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('chem-folder')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boxplot size -->
+        <div class="card">
+          <div class="card-title">Plot Size  (W × H in inches)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Width</label>
+              <input type="number" id="chem-w" value="5" step="any">
+            </div>
+            <div class="field">
+              <label>Height</label>
+              <input type="number" id="chem-h" value="5" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference values -->
+        <div class="card">
+          <div class="card-title">Reference Values  (optional — used by stat-line plots)</div>
+          <div class="card-body grid-3">
+            <div class="field">
+              <label>C Reference</label>
+              <input type="number" id="chem-ref-c" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Si Reference</label>
+              <input type="number" id="chem-ref-si" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Mn Reference</label>
+              <input type="number" id="chem-ref-mn" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>P Reference</label>
+              <input type="number" id="chem-ref-p" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>S Reference</label>
+              <input type="number" id="chem-ref-s" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Ceq Reference</label>
+              <input type="number" id="chem-ref-ceq" placeholder="optional" step="any">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary"   id="chem-box-btn"  onclick="runChemBoxplots()">Generate Boxplots</button>
+          <button class="btn btn-secondary" id="chem-stat-btn" onclick="runChemStatlines()">Generate Stat Lines</button>
+          <button class="btn btn-secondary" id="chem-sum-btn"  onclick="runChemSummary()">Generate Summary Table</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="chem-pb"></div></div>
+          <span class="progress-label" id="chem-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('chemistry')">Clear</button>
+          </div>
+          <div class="console" id="chem-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 4 — Copy CAD to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-cad">
+      <div class="pane-header">
+        <h2>Copy CAD to Slides</h2>
+        <p>Insert CAD screenshots into a PowerPoint presentation matched by part number.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Inputs</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Input PPTX</label>
+                <input type="text" id="cad-pptx" readonly placeholder="Select the PowerPoint file to update…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('cad-pptx',['PowerPoint Files (*.pptx)','All files (*.*)'])">Browse</button>
+            </div>
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Images Folder</label>
+                <input type="text" id="cad-imgdir" readonly placeholder="Select folder containing CAD screenshots…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('cad-imgdir')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Options</div>
+          <div class="card-body" style="max-width:280px;">
+            <div class="field">
+              <label>Log Level</label>
+              <select id="cad-loglevel">
+                <option value="INFO" selected>INFO</option>
+                <option value="DEBUG">DEBUG</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="cad-run-btn" onclick="runCopyCad()">Insert CAD Screenshots</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="cad-pb"></div></div>
+          <span class="progress-label" id="cad-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('cad')">Clear</button>
+          </div>
+          <div class="console" id="cad-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 5 — Copy Boxplots to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-boxplots">
+      <div class="pane-header">
+        <h2>Copy Boxplots to Slides</h2>
+        <p>Automatically insert generated boxplot images and summary tables into a presentation.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Inputs</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Input PPTX</label>
+                <input type="text" id="bp-pptx" readonly placeholder="Select the PowerPoint file to update…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('bp-pptx',['PowerPoint Files (*.pptx)','All files (*.*)'])">Browse</button>
+            </div>
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Grades / Materials Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
+                <input type="text" id="bp-gradesdir" readonly placeholder="Select grades root folder (optional)…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('bp-gradesdir')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Options</div>
+          <div class="card-body" style="max-width:280px;">
+            <div class="field">
+              <label>Log Level</label>
+              <select id="bp-loglevel">
+                <option value="INFO" selected>INFO</option>
+                <option value="DEBUG">DEBUG</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="bp-run-btn" onclick="runCopyBoxplots()">Insert Boxplots &amp; Summary</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="bp-pb"></div></div>
+          <span class="progress-label" id="bp-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('boxplots')">Clear</button>
+          </div>
+          <div class="console" id="bp-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 6 — ML Insights
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-ml">
+      <div class="pane-header">
+        <h2>ML Insights</h2>
+        <p>Train a Random Forest model to predict Quality Index from mechanical &amp; chemistry features.</p>
+      </div>
+
+      <div class="pane-body">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Input Folder</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files</label>
+                <input type="text" id="ml-folder" readonly placeholder="Select folder with .xlsx process data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('ml-folder')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thickness -->
+        <div class="card">
+          <div class="card-title">Thickness Range (mm)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Minimum (≥)</label>
+              <input type="number" id="ml-t-min" value="0.6" step="any">
+            </div>
+            <div class="field">
+              <label>Maximum (&lt;)</label>
+              <input type="number" id="ml-t-max" value="0.8" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference values -->
+        <div class="card">
+          <div class="card-title">Reference Values  (Specification Limits)</div>
+          <div class="card-body grid-4">
+            <div class="field">
+              <label>YP Min (MPa)</label>
+              <input type="number" id="ml-yp-min" value="135" step="any">
+            </div>
+            <div class="field">
+              <label>YP Max (MPa)</label>
+              <input type="number" id="ml-yp-max" value="225" step="any">
+            </div>
+            <div class="field">
+              <label>TS Min (MPa)</label>
+              <input type="number" id="ml-ts-min" value="270" step="any">
+            </div>
+            <div class="field">
+              <label>TS Max (MPa)</label>
+              <input type="number" id="ml-ts-max" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>El Min (%)</label>
+              <input type="number" id="ml-el-min" value="41" step="any">
+            </div>
+            <div class="field">
+              <label>El Max (%)</label>
+              <input type="number" id="ml-el-max" value="50" step="any">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="ml-run-btn" onclick="runMlInsights()">Run ML Insights</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="ml-pb"></div></div>
+          <span class="progress-label" id="ml-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('ml')">Clear</button>
+          </div>
+          <div class="console" id="ml-log"></div>
+        </div>
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 7 — Help
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-help">
+      <div class="pane-header">
+        <h2>Help &amp; Documentation</h2>
+        <p>Open the full user guide for workflow instructions, file conventions, troubleshooting, and build notes.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">User Guide</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="field">
+              <label>What you will find</label>
+              <div style="color:#64748b;font-size:14px;line-height:1.7;">
+                Tab-by-tab walkthroughs, baseline file naming rules, expected outputs, troubleshooting notes, source-code setup, and executable build instructions.
+              </div>
+            </div>
+            <div class="action-bar" style="padding:0;">
+              <button class="btn btn-secondary" type="button" onclick="openDocs()">Open User Guide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">When to use this section</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;color:#64748b;font-size:14px;line-height:1.7;">
+            <div>If you are preparing input files for the first time.</div>
+            <div>If you need the exact meaning of a tab, button, or output file.</div>
+            <div>If you are packaging the application into an executable for team distribution.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="watermark"><a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">Created by Vinay Bhaskarla</a></div>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .app-body -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

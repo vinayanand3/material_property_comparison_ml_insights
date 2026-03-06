@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Property Comparison Tool — User Guide</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #1d6fcc;
+      --teal:    #0d9488;
+      --amber:   #d97706;
+      --violet:  #7c3aed;
+      --rose:    #e11d48;
+      --green:   #16a34a;
+      --slate:   #1e293b;
+      --muted:   #64748b;
+      --bg:      #f1f5f9;
+      --card:    #ffffff;
+      --border:  #e2e8f0;
+      --radius:  14px;
+      --shadow:  0 1px 4px rgba(0,0,0,.07), 0 6px 20px rgba(0,0,0,.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      height: 58px;
+    }
+    .brand {
+      font-weight: 900; font-size: 1rem;
+      color: var(--blue); text-decoration: none; white-space: nowrap;
+    }
+    nav a:not(.brand) {
+      font-size: .82rem; font-weight: 500;
+      color: var(--muted); text-decoration: none;
+      transition: color .15s; white-space: nowrap;
+    }
+    nav a:not(.brand):hover { color: var(--blue); }
+    .nav-spacer { flex: 1; }
+    @media (max-width: 700px) { nav a:not(.brand) { display: none; } }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d3f6e 60%, #0d4a8a 100%);
+      color: #fff; padding: 5rem 2rem 4.5rem; text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900; letter-spacing: -1px; line-height: 1.2; margin-bottom: 1rem;
+    }
+    .hero h1 span { color: #60a5fa; }
+    .hero p { font-size: 1.1rem; color: #cbd5e1; max-width: 620px; margin: 0 auto 2rem; }
+
+    .hero-pills {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: .55rem;
+    }
+    .hero-pill {
+      font-size: .8rem; font-weight: 600;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #e0f2fe; padding: .3rem .85rem;
+      border-radius: 99px;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
+    section { padding: 4rem 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: .35rem;
+    }
+    h2 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.5px; margin-bottom: .4rem; }
+    h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .6rem; }
+    .desc { color: var(--muted); max-width: 680px; margin-bottom: 2rem; }
+
+    /* ── Cards grid ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.2rem;
+    }
+    @media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.6rem;
+      box-shadow: var(--shadow);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.1); }
+
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1rem;
+    }
+
+    .card h3 { font-size: 1rem; }
+    .card p  { font-size: .9rem; color: var(--muted); margin-top: .4rem; }
+
+    .ci-blue   { background: #dbeafe; }
+    .ci-teal   { background: #ccfbf1; }
+    .ci-violet { background: #ede9fe; }
+    .ci-amber  { background: #fef3c7; }
+    .ci-rose   { background: #ffe4e6; }
+    .ci-green  { background: #dcfce7; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 1.1rem; }
+    .step { display: flex; gap: 1rem; align-items: flex-start; }
+    .step-num {
+      flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--blue); color: #fff;
+      font-weight: 800; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body h4 { font-size: .97rem; font-weight: 700; }
+    .step-body p  { font-size: .88rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── Two column ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Table ── */
+    .tbl-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    thead th {
+      background: #f1f5f9; font-weight: 700; text-align: left;
+      padding: .75rem 1.1rem; border-bottom: 2px solid var(--border);
+    }
+    tbody td { padding: .7rem 1.1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f8fafc; }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: var(--radius); padding: 1rem 1.3rem;
+      display: flex; gap: .75rem; align-items: flex-start; font-size: .9rem;
+    }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; }
+    .callout-info    { background: #eff6ff; border-left: 4px solid var(--blue); }
+    .callout-tip     { background: #f0fdf4; border-left: 4px solid var(--green); }
+    .callout-warn    { background: #fffbeb; border-left: 4px solid var(--amber); }
+    .callout-special { background: #fdf4ff; border-left: 4px solid var(--violet); }
+    .callout strong  { display: block; margin-bottom: .2rem; }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 760px) { .setup-grid { grid-template-columns: 1fr; } }
+
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .shell-block {
+      margin-top: .65rem;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #0f172a;
+      box-shadow: 0 8px 18px rgba(15,23,42,.08);
+    }
+    .shell-block .shell-head {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .55rem .85rem;
+    }
+    .shell-block pre {
+      background: #020617;
+      color: #e2e8f0;
+      padding: .95rem 1rem;
+      overflow-x: auto;
+      font-size: .84rem;
+      line-height: 1.65;
+    }
+    .shell-block code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    }
+
+    .mini-note {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-top: .5rem;
+    }
+
+    .disclosure {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .disclosure summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.2rem 1.4rem;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--slate);
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .disclosure summary::-webkit-details-marker { display: none; }
+    .disclosure summary::after {
+      content: "Expand";
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .disclosure[open] summary::after {
+      content: "Collapse";
+    }
+    .disclosure-body {
+      padding: 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Pill tags ── */
+    .pill-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .3rem;
+      font-size: .78rem; font-weight: 700;
+      padding: .25rem .75rem; border-radius: 99px;
+    }
+    .pill-csv  { background: #dbeafe; color: #1d4ed8; }
+    .pill-png  { background: #dcfce7; color: #15803d; }
+    .pill-json { background: #fef3c7; color: #92400e; }
+    .pill-pptx { background: #ede9fe; color: #5b21b6; }
+
+    /* ── Interactive guide tabs ── */
+    .tab-mock { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .tab-bar  { background: #1e293b; display: flex; overflow-x: auto; }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid #334155;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      padding: .8rem 1.1rem;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease;
+    }
+    .tab-btn:hover { background: #16233d; color: #cbd5e1; }
+    .tab-btn.on { background: #0f172a; color: #60a5fa; box-shadow: inset 0 -3px 0 #60a5fa; }
+    .guide-panel { display: none; }
+    .guide-panel.active { display: block; }
+
+    /* ── Section divider ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* ── Tab detail block ── */
+    .tab-detail {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.8rem; box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 700px) { .tab-detail { grid-template-columns: 1fr; } }
+
+    .tab-detail .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%;
+      font-weight: 900; font-size: 1rem; color: #fff; margin-bottom: .8rem;
+      flex-shrink: 0;
+    }
+    .tab-detail h3 { font-size: 1.1rem; }
+
+    .field-list { list-style: none; padding: 0; }
+    .field-list li {
+      display: flex; align-items: flex-start; gap: .6rem;
+      font-size: .88rem; padding: .35rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .field-list li:last-child { border-bottom: none; }
+    .field-list .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-top: .45rem; flex-shrink: 0;
+    }
+
+    /* ── Score viz ── */
+    .score-box {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .score-box-head {
+      background: #1e293b; color: #e2e8f0;
+      padding: .9rem 1.4rem; font-weight: 700; font-size: .95rem;
+    }
+    .score-row {
+      display: flex; align-items: center; gap: 1rem;
+      padding: .85rem 1.4rem; border-bottom: 1px solid var(--border);
+    }
+    .score-row:last-child { border-bottom: none; }
+    .score-label { flex: 1; font-weight: 600; font-size: .9rem; }
+    .score-desc  { color: var(--muted); font-size: .82rem; flex: 2; }
+    .score-weight {
+      font-weight: 800; font-size: .82rem;
+      background: #f1f5f9; border-radius: 6px;
+      padding: .2rem .55rem; white-space: nowrap;
+    }
+
+    /* ── Output icon list ── */
+    .output-list { list-style: none; padding: 0; }
+    .output-list li {
+      display: flex; align-items: flex-start; gap: .8rem;
+      padding: .55rem 0; border-bottom: 1px solid var(--border); font-size: .9rem;
+    }
+    .output-list li:last-child { border-bottom: none; }
+    .output-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+
+    /* ── Workflow banner ── */
+    .workflow {
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius); padding: 1.5rem 1.8rem;
+    }
+    .workflow h3 { color: var(--blue); margin-bottom: 1rem; }
+    .flow-steps {
+      display: flex; flex-wrap: wrap;
+      align-items: center; gap: .5rem;
+    }
+    .flow-step {
+      background: #fff; border: 1px solid #c7d2fe;
+      border-radius: 8px; padding: .45rem .9rem;
+      font-size: .85rem; font-weight: 600; color: var(--slate);
+      white-space: nowrap;
+    }
+    .flow-arrow { color: var(--blue); font-weight: 900; font-size: 1.1rem; }
+
+    /* ── Misc ── */
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.8rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.8rem; }
+
+    ul.check-list { list-style: none; padding: 0; }
+    ul.check-list li { padding: .3rem 0; font-size: .9rem; }
+    ul.check-list li::before { content: '✓ '; color: var(--green); font-weight: 800; }
+
+    footer {
+      background: #0f172a; color: #94a3b8;
+      text-align: center; padding: 2.5rem 2rem; font-size: .83rem;
+      margin-top: 2rem;
+    }
+    footer strong { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="brand" href="#">⚙ Property Comparison Tool</a>
+  <div class="nav-spacer"></div>
+  <a href="#overview">Overview</a>
+  <a href="#start">Getting Started</a>
+  <a href="#tabs">Tabs</a>
+  <a href="#scoring">Scoring</a>
+  <a href="#outputs">Outputs</a>
+  <a href="#tips">Tips &amp; FAQ</a>
+  <a href="#dev">Dev Setup</a>
+  <a href="#build">Build Executable</a>
+</nav>
+
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Property Comparison<br/><span>Tool — User Guide</span></h1>
+  <p>
+    Compare manufacturing process paths, predict quality, and automatically
+    build your PowerPoint presentations — all from one desktop application.
+  </p>
+  <div class="hero-pills">
+    <span class="hero-pill">📊 Mechanical Properties</span>
+    <span class="hero-pill">🧪 Chemistry Analysis</span>
+    <span class="hero-pill">🤖 ML Quality Prediction</span>
+    <span class="hero-pill">📑 PowerPoint Automation</span>
+  </div>
+</div>
+
+
+<div class="page">
+
+<!-- ═══ OVERVIEW ═══════════════════════════════════════════════ -->
+<section id="overview">
+  <div class="label">What Is This Tool?</div>
+  <h2>One tool, six powerful features</h2>
+  <p class="desc">
+    This desktop application takes your Excel files — one file per manufacturing process path —
+    and automatically scores, ranks, and visualises each process. It also fills in your
+    PowerPoint slides with charts and tables, so you spend less time formatting and more time
+    making decisions.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon ci-blue">📊</div>
+      <h3>Mechanical Properties</h3>
+      <p>Scores every process on Yield Strength, Tensile Strength, and Elongation — comparing how well each one meets your customer specifications.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-teal">🧪</div>
+      <h3>Chemistry Analysis</h3>
+      <p>Plots the chemical composition (C, Si, Mn, P, S) and Carbon Equivalent for every process side by side, so differences are instantly visible.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-violet">🤖</div>
+      <h3>ML Quality Prediction</h3>
+      <p>Uses a machine-learning model to predict each process's Quality Index and shows which factors (mean YP, Mn content, etc.) drive quality the most.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">📋</div>
+      <h3>Excel → Slides</h3>
+      <p>Copies rows from your Excel spreadsheet directly into a matching table inside your PowerPoint — no copy-pasting by hand.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-rose">🖼</div>
+      <h3>CAD Images → Slides</h3>
+      <p>Matches your NX CAD images (ISO, LH, RH views) to part numbers and inserts them into the right placeholders in your presentation automatically.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-green">📈</div>
+      <h3>Boxplots → Slides</h3>
+      <p>Takes the charts generated by the analysis and drops them into the correct slide placeholders in bulk — no drag-and-drop required.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ GETTING STARTED ═══════════════════════════════════════ -->
+<section id="start">
+  <div class="label">Getting Started</div>
+  <h2>How to launch the application</h2>
+  <p class="desc">Most users only need the packaged application. Development and packaging instructions are in separate sections below.</p>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">✅</span>
+    <div>
+      <strong>End users: double-click the EXE</strong>
+      Open <strong>MaterialsEngineering.exe</strong> and use the application directly. No Python setup, package install, or command line steps are required.
+    </div>
+  </div>
+
+  <div class="callout callout-info mt-2">
+    <span class="callout-icon">🔧</span>
+    <div>
+      <strong>Developers: use the source-code workflow</strong>
+      Jump to <a href="#dev">Dev Setup</a> to run the app from source, or to <a href="#build">Build Executable</a> to package a distributable build.
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ DATA FORMAT ═══════════════════════════════════════════ -->
+<section id="data">
+  <div class="label">Preparing Your Files</div>
+  <h2>What data do you need?</h2>
+  <p class="desc">
+    Each manufacturing process path is a single Excel (.xlsx) file. Put all your process files in
+    one folder — the tool will read every file in that folder automatically.
+  </p>
+
+  <div class="two-col">
+    <div>
+      <h3>Mechanical Properties files</h3>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem">Each row is one test specimen. Your columns can have any of these names:</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Property</th><th>Accepted column names</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600">Thickness</td><td>Thickness (mm), Thickness, Gauge, Thk</td></tr>
+            <tr><td style="font-weight:600">Yield Strength</td><td>YP (MPa), Yield Strength, Yield, YS</td></tr>
+            <tr><td style="font-weight:600">Tensile Strength</td><td>TS (MPa), Tensile Strength, Ultimate Tensile, UTS</td></tr>
+            <tr><td style="font-weight:600">Elongation</td><td>El %, Elongation, El, Elong</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h3>Chemistry files</h3>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:.8rem">Each row is one heat or sample. Columns must be lowercase:</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Element</th><th>Column name</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600">Carbon</td><td>c</td></tr>
+            <tr><td style="font-weight:600">Silicon</td><td>si</td></tr>
+            <tr><td style="font-weight:600">Manganese</td><td>mn</td></tr>
+            <tr><td style="font-weight:600">Phosphorus</td><td>p</td></tr>
+            <tr><td style="font-weight:600">Sulfur</td><td>s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-info mt-2">
+        <span class="callout-icon">ℹ️</span>
+        <div><strong>Carbon Equivalent is calculated automatically</strong> — you don't need a Ceq column.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <h3>The baseline / reference file convention</h3>
+    <div class="callout callout-special">
+      <span class="callout-icon">⭐</span>
+      <div>
+        <strong>Add a ^ symbol to your current-production (baseline) file name</strong>
+        <p class="mt-1" style="font-size:.9rem">
+          Example: rename <em>SP121B_Current.xlsx</em> to <em>^SP121B_Current.xlsx</em>.<br/>
+          This tells the tool: "This is our baseline process. Score everything else relative to it."<br/>
+          The baseline is always set to <strong>Quality Index = 100</strong>. A trial process scoring
+          above 100 <strong>outperforms</strong> the baseline; below 100 <strong>underperforms</strong>.
+          If you don't include a caret file, all processes are scored independently on a 0–100 scale.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <h3>Example folder layout</h3>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.5rem;font-size:.9rem;font-family:monospace;">
+      data/<br/>
+      &nbsp;&nbsp;├── <strong>^</strong>SP121B_Current.xlsx &nbsp;&nbsp;← your baseline (caret prefix)<br/>
+      &nbsp;&nbsp;├── SP121B_TrialA.xlsx<br/>
+      &nbsp;&nbsp;├── SP121B_TrialB.xlsx<br/>
+      &nbsp;&nbsp;└── SP121B_TrialC.xlsx
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ TAB WALKTHROUGHS ═══════════════════════════════════════ -->
+<section id="tabs">
+  <div class="label">Tab-by-Tab Guide</div>
+  <h2>Using each tab</h2>
+  <p class="desc">Click a tab in the application to open that workflow. Below is a full walkthrough of every tab.</p>
+
+  <div class="tab-mock mb-3">
+    <div class="tab-bar" role="tablist" aria-label="User guide tab walkthroughs">
+      <button class="tab-btn on" type="button" role="tab" aria-selected="true" data-guide-tab="excel">📋 Excel to Slides</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="mechanical">📊 Mechanical Properties</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="chemistry">🧪 Chemistry Properties</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="cad">🖼 Copy CAD to Slides</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="boxplots">📈 Copy Boxplots to Slides</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="ml">🤖 ML Insights</button>
+    </div>
+  </div>
+
+  <div class="guide-panel active" data-guide-panel="excel">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--amber)">1</div>
+        <h3>Excel to Slides</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          You have a summary table in Excel and a PowerPoint template with a matching table.
+          This tab copies the data across automatically — row by row, cell by cell.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>Source Excel file</strong> — The .xlsx file containing your data table</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>PowerPoint template</strong> — The .pptx file with the table you want to fill in</div></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#ede9fe">📑</div>
+            <div><strong>Updated PowerPoint file (*_updated.pptx)</strong><br/><span style="font-size:.84rem;color:var(--muted)">Your original presentation is not modified. A new file is saved alongside it with the table filled in with your Excel data</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panel" data-guide-panel="mechanical">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--blue)">2</div>
+        <h3>Mechanical Properties</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          Scores and ranks every process by how well it meets your mechanical property specifications.
+          This is the core analysis tab — most users start here.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Data folder</strong> — Click Browse and select the folder with your .xlsx files</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Thickness Min / Max (mm)</strong> — Only rows within this thickness range are included in the analysis. Example: 0.6 to 0.8 mm</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Spec limits for YP, TS, El</strong> — Enter the customer's minimum and/or maximum for each property. You can leave a bound blank for one-sided specs</div></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#dbeafe">📋</div>
+            <div><strong>process_ranking.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A table of all processes with their Quality Index (0–100) and rank — best process is Rank 1</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#dcfce7">📊</div>
+            <div><strong>Three boxplot images</strong><br/><span style="font-size:.84rem;color:var(--muted)">One PNG per property (Yield Strength, Tensile Strength, Elongation) showing the spread of data for every process side by side</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#dcfce7">🖼</div>
+            <div><strong>summary_table.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">A formatted image table showing Min / Median / Max / Mean statistics for each process — slide-ready</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#dcfce7">📈</div>
+            <div><strong>Line graph images</strong><br/><span style="font-size:.84rem;color:var(--muted)">Trend lines showing how the Min, Mean, and Max of each property vary across processes</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panel" data-guide-panel="chemistry">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--teal)">3</div>
+        <h3>Chemistry Properties</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          Visualises the chemical composition of every process path. Instantly see whether a trial
+          process has significantly different carbon, manganese, or other element levels compared to
+          the baseline.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Data folder</strong> — Same folder as the Mechanical tab (files can contain both mechanical and chemistry columns)</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Reference values (optional)</strong> — Enter a target or limit for any element. A reference line will be drawn on that element's chart</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Chart size (optional)</strong> — Width and height of the output PNG in inches. Defaults to 12 × 6</div></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#dcfce7">📊</div>
+            <div><strong>Six boxplot images (one per element + Ceq)</strong><br/><span style="font-size:.84rem;color:var(--muted)">chemical_boxplot_C.png, chemical_boxplot_Si.png, ..., chemical_boxplot_Ceq.png — all processes compared side by side</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#dbeafe">📋</div>
+            <div><strong>chemical_summary_table.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">Formatted image table with Min, median, max, and mean of each element for every process</span></div>
+          </li>
+        </ul>
+        <div class="callout callout-info mt-2">
+          <span class="callout-icon">🔬</span>
+          <div><strong>Carbon Equivalent (Ceq)</strong> is computed automatically using the standard formula and appears as a seventh chart at no extra effort from you.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panel" data-guide-panel="cad">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--rose)">4</div>
+        <h3>Copy CAD Images to Slides</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          Automatically inserts NX CAD images into your PowerPoint. The tool matches images to
+          slides by part number and inserts each view (ISO, Left-Hand, Right-Hand) into the
+          correct placeholder.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>PowerPoint file</strong> — The presentation with named image placeholders (ISO / LH / RH)</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> — The folder containing your NX CAD renders, named by part number</div></li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#ffe4e6">🖼</div>
+            <div><strong>Updated PowerPoint file (*_updated.pptx)</strong><br/><span style="font-size:.84rem;color:var(--muted)">Each CAD image is placed in the matching slide placeholder. The original file is preserved and a new updated file is created</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panel" data-guide-panel="boxplots">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--green)">5</div>
+        <h3>Copy Boxplots to Slides</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          After running the Mechanical or Chemistry analysis, you'll have a folder of chart images.
+          This tab inserts every chart into the correct slide placeholder automatically — no
+          drag-and-drop needed.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>PowerPoint file</strong> — Your presentation template with image placeholders already set up</div></li>
+        </ul>
+        <div class="callout callout-tip mt-2">
+          <span class="callout-icon">💡</span>
+          <div><strong>Run Tabs 1 and 2 first</strong> so the chart images are already saved in your folder before running this tab.</div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#dcfce7">📑</div>
+            <div><strong>Updated PowerPoint file (*_updated.pptx)</strong><br/><span style="font-size:.84rem;color:var(--muted)">All boxplots and summary table images inserted into the correct slide placeholders automatically</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panel" data-guide-panel="ml">
+    <div class="tab-detail mb-3">
+      <div>
+        <div class="tab-num" style="background:var(--violet)">6</div>
+        <h3>ML Insights</h3>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+          Uses a machine-learning model to understand <em>why</em> certain processes score higher. It
+          predicts each process's Quality Index and tells you which input factors matter most.
+        </p>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Data folder</strong> — Same folder as the other tabs</div></li>
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Thickness Min / Max</strong> — Same values you used in the Mechanical tab</div></li>
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Spec limits for YP, TS, El</strong> — Same values you used in the Mechanical tab</div></li>
+        </ul>
+        <div class="callout callout-warn mt-2">
+          <span class="callout-icon">⚠️</span>
+          <div><strong>Best with 5 or more process files</strong> — The model gives meaningful predictions when there are enough data points. With fewer than 4 files, it returns a fallback result.</div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
+        <ul class="output-list">
+          <li>
+            <div class="output-icon" style="background:#ede9fe">🤖</div>
+            <div><strong>ml_predictions.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">Side-by-side comparison of each process's actual Quality Index vs. the model's predicted Quality Index, plus the error margin</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#ede9fe">🏆</div>
+            <div><strong>ml_feature_importance.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A ranked list of the input factors (e.g., average Yield Strength, Manganese content) that most influence the Quality Index — tells you what to focus on</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#dbeafe">📋</div>
+            <div><strong>ml_dataset.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">The full feature table used to train the model — useful for further analysis in Excel</span></div>
+          </li>
+          <li>
+            <div class="output-icon" style="background:#fef3c7">📄</div>
+            <div><strong>ml_metrics.json</strong><br/><span style="font-size:.84rem;color:var(--muted)">Model accuracy summary: Mean Absolute Error (MAE), R² score, number of processes in train/test sets, and timestamp</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SCORING ═══════════════════════════════════════════════ -->
+<section id="scoring">
+  <div class="label">Understanding Results</div>
+  <h2>How is the Quality Index calculated?</h2>
+  <p class="desc">
+    The Quality Index (0 to 100) is a single number that summarises how well a process performs against
+    your specifications. Here's what goes into it.
+  </p>
+
+  <div class="score-box mb-3">
+    <div class="score-box-head">Quality Index = Process Score × 100 &nbsp;·&nbsp; Scale: 0 (worst) → 100 (best / baseline)</div>
+    <div class="score-row">
+      <div class="score-label">① In-Spec Rate</div>
+      <div class="score-desc">What fraction of test specimens fall within your specification limits (between min and max)?</div>
+      <div class="score-weight" style="background:#dbeafe;color:var(--blue)">60% of score</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">② Centering Score</div>
+      <div class="score-desc">Is the median value of the data close to the centre of the specification window, or skewed toward one edge?</div>
+      <div class="score-weight" style="background:#ede9fe;color:var(--violet)">30% of score</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">③ Stability Score</div>
+      <div class="score-desc">How tight is the spread of the data relative to the width of the specification? A tight process scores higher.</div>
+      <div class="score-weight" style="background:#ccfbf1;color:var(--teal)">10% of score</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="callout callout-info">
+      <span class="callout-icon">📐</span>
+      <div>
+        <strong>One-sided specifications</strong>
+        If you only enter a lower limit (e.g., TS minimum only, no maximum), the centering and
+        stability scores can't be calculated. The tool automatically adjusts so that the
+        in-spec rate carries the full weight for that property.
+      </div>
+    </div>
+    <div class="callout callout-special">
+      <span class="callout-icon">⭐</span>
+      <div>
+        <strong>When you use a baseline (^ file)</strong>
+        The baseline process is always set to Quality Index = 100. All other processes are scored
+        relative to it. A score of 110 means 10% better than your current process;
+        a score of 85 means 15% worse.
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <h3>Property contribution defaults</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">
+      By default, Yield Strength, Tensile Strength, and Elongation contribute equally to the final
+      Process Score. Term-level scoring defaults are fixed at 60% in-spec rate, 30% centering, and
+      10% stability in the current application.
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══ OUTPUTS REFERENCE ═════════════════════════════════════ -->
+<section id="outputs">
+  <div class="label">Output Reference</div>
+  <h2>All output files at a glance</h2>
+  <p class="desc">Every output is saved directly into the input folder you selected (or alongside the PowerPoint file). No files are ever overwritten — updated presentations are always saved as a new file.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>File name</th>
+          <th>From tab</th>
+          <th>Format</th>
+          <th>What it contains</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>process_ranking.csv</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-csv">CSV</span></td>
+          <td>Process name, Quality Index (0–100), and rank for every process — open in Excel for easy sorting</td>
+        </tr>
+        <tr>
+          <td>process_ranking_details.csv</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-csv">CSV</span></td>
+          <td>Detailed breakdown per property: in-spec rate, centering score, and stability score for each process</td>
+        </tr>
+        <tr>
+          <td>summary_table.png</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>A ready-to-use image table showing Min / Median / Max / Mean statistics for each process — drop it straight into a slide</td>
+        </tr>
+        <tr>
+          <td>boxplot_YP_(MPa).png</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>Side-by-side boxplots of Yield Strength for all processes, with spec limit lines drawn</td>
+        </tr>
+        <tr>
+          <td>boxplot_TS_(MPa).png</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>Side-by-side boxplots of Tensile Strength for all processes</td>
+        </tr>
+        <tr>
+          <td>boxplot_El_%.png</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>Side-by-side boxplots of Elongation for all processes</td>
+        </tr>
+        <tr>
+          <td>line_graph_*.png</td>
+          <td>Mechanical</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>Min / Mean / Max trend line charts per property, useful for spotting process drift</td>
+        </tr>
+        <tr>
+          <td>chemical_boxplot_C.png<br/>chemical_boxplot_Si.png<br/>… (one per element + Ceq)</td>
+          <td>Chemistry</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>One chart per chemical element showing how all processes compare — seven charts in total including Carbon Equivalent</td>
+        </tr>
+        <tr>
+          <td>ml_predictions.csv</td>
+          <td>ML Insights</td>
+          <td><span class="pill pill-csv">CSV</span></td>
+          <td>Each process's actual Quality Index alongside the model's predicted value and the error, so you can see how closely the model matched reality</td>
+        </tr>
+        <tr>
+          <td>ml_feature_importance.csv</td>
+          <td>ML Insights</td>
+          <td><span class="pill pill-csv">CSV</span></td>
+          <td>A ranked list of input factors (e.g., mean YP, Mn content) that most drive the Quality Index — use this to target process improvements</td>
+        </tr>
+        <tr>
+          <td>ml_dataset.csv</td>
+          <td>ML Insights</td>
+          <td><span class="pill pill-csv">CSV</span></td>
+          <td>The full data table used to train the model — every calculated feature alongside the Quality Index target</td>
+        </tr>
+        <tr>
+          <td>ml_metrics.json</td>
+          <td>ML Insights</td>
+          <td><span class="pill pill-json">JSON</span></td>
+          <td>A summary of model accuracy: Mean Absolute Error, R² score, how many processes were in the training/test sets, and the date/time the analysis ran</td>
+        </tr>
+        <tr>
+          <td>*_updated.pptx</td>
+          <td>Tabs 4, 5, 6</td>
+          <td><span class="pill pill-pptx">PPTX</span></td>
+          <td>Your original presentation with tables and/or images populated. The original is never changed — always a new file alongside it</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<!-- ═══ RECOMMENDED WORKFLOW ═══════════════════════════════════ -->
+<section id="workflow">
+  <div class="label">Best Practice</div>
+  <h2>Recommended workflow</h2>
+  <p class="desc">For a complete analysis from raw data to finished presentation, follow this sequence:</p>
+
+  <div class="workflow">
+    <h3>Full analysis → presentation workflow</h3>
+    <div class="flow-steps">
+      <div class="flow-step">📁 Prepare Excel files</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">📊 Tab 1: Mechanical</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">🧪 Tab 2: Chemistry</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">🤖 Tab 3: ML Insights</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">📈 Tab 6: Charts → Slides</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">📋 Tab 4: Rankings → Slides</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">✅ Done!</div>
+    </div>
+  </div>
+
+  <div class="two-col mt-3">
+    <div>
+      <h3>Quick mechanical ranking only</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Prepare your Excel files</h4><p>One file per process, all in one folder.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 1 — Mechanical Properties</h4><p>Enter thickness range and spec limits, then click Run.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open process_ranking.csv</h4><p>Your processes are ranked with a Quality Index — done!</p></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Auto-populate a PowerPoint</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Tab 1 and Tab 2</h4><p>This generates all the chart images.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 6 — Copy Boxplots</h4><p>Charts are inserted into your template slides.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Tab 4 — Excel to Slides</h4><p>The ranking table is added to your presentation. Open *_updated.pptx and you're done.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ TIPS AND FAQ ═══════════════════════════════════════════ -->
+<section id="tips">
+  <div class="label">Tips &amp; FAQ</div>
+  <h2>Common questions</h2>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>No data found / empty results</h3>
+      <p>Check your thickness filter. If the Min/Max range doesn't overlap with the thickness values in your files, all rows are filtered out. Try widening the range, or leave the fields blank to include everything.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>Column names not recognised</h3>
+      <p>Check that your column names match one of the accepted names listed in the Data Format section. The tool logs which columns it found — look at the console output in the GUI after running.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>Centering / stability scores missing</h3>
+      <p>These require both a minimum AND maximum specification limit. If you only entered a lower limit (e.g., TS ≥ 270 with no upper bound), those two scores aren't calculated and the in-spec rate carries the full weight automatically.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>ML predictions look perfect (0 error)</h3>
+      <p>This happens when fewer than 4 process files are in the folder. The ML model needs at least 5 to 10 process paths to learn from. Add more process files for meaningful predictions.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>Baseline process scores below 100</h3>
+      <p>Make sure the file with <strong>^</strong> in its name is actually in the folder. Without a caret file, all processes are scored on an absolute scale and no normalisation to 100 occurs.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>PowerPoint placeholders not filled</h3>
+      <p>The placeholder names in your .pptx template must match the names the tool expects. Check that your template was set up with the correct naming conventions for ISO / LH / RH image placeholders.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>Application window doesn't open</h3>
+      <p>If running the EXE on Windows, ensure Microsoft Edge WebView2 runtime is available (usually preinstalled on Windows 10/11). If running from Python, launch with <strong>python app.py</strong> from the project folder.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ci-amber">❓</div>
+      <h3>I only have chemistry data, no mechanical</h3>
+      <p>That's fine — go straight to Tab 2 (Chemistry Properties). The chemistry and mechanical analyses are completely independent. You don't need both to use either tab.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-tip mt-3">
+    <span class="callout-icon">💡</span>
+    <div>
+      <strong>All outputs are saved automatically</strong> — you never need to click Save. After clicking Run on any tab, check your input folder for new files. The application also prints a confirmation message in the console panel.
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ DEV SETUP ═══════════════════════════════════════════════ -->
+<section id="dev">
+  <div class="label">Development</div>
+  <h2>Dev Setup</h2>
+  <p class="desc">Use this section when you want to run the pywebview application from source code, make UI changes, or test backend integrations locally.</p>
+
+  <details class="disclosure">
+    <summary>Show developer setup instructions</summary>
+    <div class="disclosure-body">
+      <div class="card mb-3">
+        <div class="card-icon ci-blue">🧰</div>
+        <h3>Prerequisites</h3>
+        <ul class="check-list mt-1">
+          <li>Python 3.10 or newer</li>
+          <li>Git installed and available in your terminal</li>
+          <li>Microsoft Edge WebView2 runtime on Windows (usually already installed on Windows 10/11)</li>
+        </ul>
+      </div>
+
+      <div class="setup-grid">
+        <div class="step-card">
+          <h3>Environment setup</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>Create a virtual environment</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>python3 -m venv .venv</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>Activate it</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Windows</div>
+                  <pre><code>.venv\Scripts\activate</code></pre>
+                </div>
+                <div class="shell-block">
+                  <div class="shell-head">macOS / Linux</div>
+                  <pre><code>source .venv/bin/activate</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>Install dependencies</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>pip install -r logic/requirements.txt</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <h3>Run the app</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>Activate the virtual environment</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>source .venv/bin/activate</code></pre>
+                </div>
+                <div class="mini-note">On Windows use <code>.venv\Scripts\activate</code> instead.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>Confirm you are in the project folder</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>pwd
+ls</code></pre>
+                </div>
+                <div class="mini-note">You should see <code>app.py</code>, <code>api.py</code>, <code>web/</code>, and <code>logic/</code>.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>Start the application</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>python app.py</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <h4>Confirm the window opens</h4>
+                <p>The pywebview desktop window should launch and show the web-based interface with the left sidebar and all six workflows.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-tip mt-3">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>Day-to-day workflow</strong>
+          Keep the virtual environment activated while you work, rerun <code>python app.py</code> after frontend or Python bridge changes, and use the generated output files in your test folders to validate each tab.
+        </div>
+      </div>
+
+      <div class="callout callout-info mt-2">
+        <span class="callout-icon">🖥</span>
+        <div>
+          <strong>macOS note</strong>
+          On macOS, pywebview uses the native WebKit backend. The app should still run locally from source, but visual behavior can differ slightly from Windows WebView2, so it is worth checking layout and file-dialog behavior before packaging on another OS.
+        </div>
+      </div>
+
+      <div class="callout callout-special mt-2">
+        <span class="callout-icon">🗂</span>
+        <div>
+          <strong>Project structure</strong>
+          <code>app.py</code> starts the desktop window, <code>api.py</code> exposes the Python bridge to JavaScript, <code>web/</code> contains the HTML/CSS/JS frontend, and <code>logic/</code> contains the unchanged calculation and automation code used by every workflow.
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<!-- ═══ BUILD EXECUTABLE ═══════════════════════════════════════ -->
+<section id="build">
+  <div class="label">Packaging</div>
+  <h2>Build Executable</h2>
+  <p class="desc">Use PyInstaller to create a distributable desktop executable that your team can run without installing Python.</p>
+
+  <details class="disclosure">
+    <summary>Show build and packaging instructions</summary>
+    <div class="disclosure-body">
+      <div class="card mb-3">
+        <div class="card-icon ci-amber">📦</div>
+        <h3>Prerequisites</h3>
+        <ul class="check-list mt-1">
+          <li>Dev Setup completed successfully</li>
+          <li>PyInstaller 6.x installed into the same virtual environment</li>
+          <li>Build on the same OS you plan to distribute to</li>
+          <li>At least 2 GB free disk space for build artifacts</li>
+        </ul>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Install PyInstaller inside the virtual environment</h4>
+            <div class="shell-block">
+              <div class="shell-head">Shell</div>
+              <pre><code>pip install "pyinstaller>=6,&lt;7"</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Confirm the correct working directory</h4>
+            <div class="shell-block">
+              <div class="shell-head">Shell</div>
+              <pre><code>pwd
+ls</code></pre>
+            </div>
+            <div class="mini-note">Build from the folder that contains <code>app.py</code>.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Run the exact PyInstaller command for your OS</h4>
+            <div class="shell-block">
+              <div class="shell-head">Windows</div>
+              <pre><code>pyinstaller --onefile --noconsole app.py ^
+  --icon "assets/materials_engineering_icon.ico" ^
+  --add-data "web;web" ^
+  --add-data "logic;logic" ^
+  --add-data "USER_GUIDE.html;." ^
+  --name "MaterialsEngineering"</code></pre>
+            </div>
+            <div class="shell-block">
+              <div class="shell-head">macOS / Linux</div>
+              <pre><code>pyinstaller --onefile --noconsole app.py \
+  --icon "assets/materials_engineering_icon.ico" \
+  --add-data "web:web" \
+  --add-data "logic:logic" \
+  --add-data "USER_GUIDE.html:." \
+  --name "MaterialsEngineering"</code></pre>
+            </div>
+            <div class="mini-note"><code>--onefile</code> creates a single distributable app, <code>--noconsole</code> suppresses the terminal window, <code>--add-data</code> bundles frontend and logic assets, and <code>--name</code> controls the output filename.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Check build success</h4>
+            <p>PyInstaller will generate <code>build/</code> and <code>dist/</code> folders. A successful build ends without an error traceback and leaves a packaged application in <code>dist/</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Locate the packaged output</h4>
+            <p>On Windows, look for <code>dist/MaterialsEngineering.exe</code>. On macOS/Linux, look for <code>dist/MaterialsEngineering</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Test on a clean machine</h4>
+            <p>Copy the packaged app to a machine without your development environment and verify that the window opens, file dialogs work, and each major tab completes a sample workflow.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn mt-3">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>Common gotchas</strong>
+          Windows Defender can occasionally flag fresh unsigned binaries, <code>--onefile</code> apps are slower on first launch while they unpack, every code/UI change requires a rebuild, and macOS may show a Gatekeeper warning the first time an unsigned build is opened.
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+</div><!-- /page -->
+
+
+<!-- FOOTER -->
+<footer>
+  <strong>Property Comparison &amp; ML Quality Insights — User Guide</strong><br/>
+  Compare manufacturing process paths · Analyse chemistry · Predict quality · Build presentations automatically<br/><br/>
+  <span style="color:#475569">Desktop application built for materials engineering process comparison</span>
+</footer>
+
+<script>
+  (() => {
+    const guideButtons = Array.from(document.querySelectorAll('[data-guide-tab]'));
+    const guidePanels = Array.from(document.querySelectorAll('[data-guide-panel]'));
+
+    if (!guideButtons.length || !guidePanels.length) {
+      return;
+    }
+
+    const activateGuideTab = (tabName) => {
+      guideButtons.forEach((button) => {
+        const isActive = button.dataset.guideTab === tabName;
+        button.classList.toggle('on', isActive);
+        button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      guidePanels.forEach((panel) => {
+        panel.classList.toggle('active', panel.dataset.guidePanel === tabName);
+      });
+    };
+
+    guideButtons.forEach((button) => {
+      button.addEventListener('click', () => activateGuideTab(button.dataset.guideTab));
+    });
+
+    activateGuideTab('excel');
+  })();
+</script>
+
+</body>
+</html>

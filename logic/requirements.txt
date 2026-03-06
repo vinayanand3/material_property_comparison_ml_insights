@@ -1,0 +1,10 @@
+python-pptx
+Pillow
+pandas
+numpy
+matplotlib
+seaborn
+openpyxl
+xlrd
+scikit-learn
+pywebview>=4.4.1
