@@ -1400,6 +1400,9 @@ ls</code></pre>
   --add-data "web;web" ^
   --add-data "logic;logic" ^
   --add-data "USER_GUIDE.html;." ^
+  --hidden-import "numpy._core._exceptions" ^
+  --collect-submodules "numpy" ^
+  --collect-submodules "pandas" ^
   --name "MaterialsEngineering"</code></pre>
             </div>
             <div class="shell-block">
@@ -1409,9 +1412,12 @@ ls</code></pre>
   --add-data "web:web" \
   --add-data "logic:logic" \
   --add-data "USER_GUIDE.html:." \
+  --hidden-import "numpy._core._exceptions" \
+  --collect-submodules "numpy" \
+  --collect-submodules "pandas" \
   --name "MaterialsEngineering"</code></pre>
             </div>
-            <div class="mini-note"><code>--onefile</code> creates a single distributable app, <code>--noconsole</code> suppresses the terminal window, <code>--add-data</code> bundles frontend and logic assets, and <code>--name</code> controls the output filename.</div>
+            <div class="mini-note"><code>--onefile</code> creates a single distributable app, <code>--noconsole</code> suppresses the terminal window, <code>--add-data</code> bundles frontend and logic assets, <code>--hidden-import</code> forces a NumPy internal module that may otherwise be missed, <code>--collect-submodules</code> bundles NumPy and Pandas internals, and <code>--name</code> controls the output filename.</div>
           </div>
         </div>
 

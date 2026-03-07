@@ -130,14 +130,17 @@ If a file or folder is missing, Windows may show a message. That is fine.
 
 ## 11. Run PyInstaller
 
-Run this exact command from the project root:
+Run this exact PowerShell command from the project root:
 
-```cmd
-pyinstaller --onefile --noconsole app.py ^
-  --icon "assets/materials_engineering_icon.ico" ^
-  --add-data "web;web" ^
-  --add-data "logic;logic" ^
-  --add-data "USER_GUIDE.html;." ^
+```powershell
+pyinstaller --onefile --noconsole app.py `
+  --icon "assets/materials_engineering_icon.ico" `
+  --add-data "web;web" `
+  --add-data "logic;logic" `
+  --add-data "USER_GUIDE.html;." `
+  --hidden-import "numpy._core._exceptions" `
+  --collect-submodules "numpy" `
+  --collect-submodules "pandas" `
   --name "MaterialsEngineering"
 ```
 
@@ -147,6 +150,8 @@ What this does:
 - `--noconsole` hides the terminal window for end users
 - `--icon` sets the app icon
 - `--add-data` bundles the frontend, logic modules, and guide file
+- `--hidden-import` forces a NumPy internal module that may otherwise be missed
+- `--collect-submodules` ensures NumPy and Pandas internals are bundled into the EXE
 - `--name` sets the final executable name
 
 ## 12. Wait for the build to finish

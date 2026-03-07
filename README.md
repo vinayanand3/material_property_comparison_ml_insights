@@ -243,6 +243,9 @@ pyinstaller --onefile --noconsole app.py ^
   --add-data "web;web" ^
   --add-data "logic;logic" ^
   --add-data "USER_GUIDE.html;." ^
+  --hidden-import "numpy._core._exceptions" ^
+  --collect-submodules "numpy" ^
+  --collect-submodules "pandas" ^
   --name "MaterialsEngineering"
 ```
 
@@ -254,6 +257,9 @@ pyinstaller --onefile --noconsole app.py \
   --add-data "web:web" \
   --add-data "logic:logic" \
   --add-data "USER_GUIDE.html:." \
+  --hidden-import "numpy._core._exceptions" \
+  --collect-submodules "numpy" \
+  --collect-submodules "pandas" \
   --name "MaterialsEngineering"
 ```
 
