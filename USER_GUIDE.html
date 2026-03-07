@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Property Comparison Tool — User Guide</title>
+  <title>Property Comparison Tool - User Guide</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -102,6 +102,7 @@
     @media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
 
     .card {
+      position: relative;
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 1.6rem;
       box-shadow: var(--shadow);
@@ -117,6 +118,38 @@
 
     .card h3 { font-size: 1rem; }
     .card p  { font-size: .9rem; color: var(--muted); margin-top: .4rem; }
+    .card-soon {
+      border-color: #c4b5fd;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+    }
+    .coming-soon-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .25rem .7rem;
+      border-radius: 999px;
+      background: #581c87;
+      color: #faf5ff;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 24px rgba(88,28,135,.18);
+    }
+    .coming-soon-note {
+      margin-top: .85rem;
+      padding: .75rem .85rem;
+      border-radius: 12px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #5b21b6;
+      font-size: .8rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
 
     .ci-blue   { background: #dbeafe; }
     .ci-teal   { background: #ccfbf1; }
@@ -205,6 +238,17 @@
     }
     .shell-block code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    }
+    :not(pre) > code {
+      display: inline;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      font-size: .9em;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .08rem .38rem;
+      vertical-align: baseline;
     }
 
     .mini-note {
@@ -407,15 +451,15 @@
 
 <!-- HERO -->
 <div class="hero">
-  <h1>Property Comparison<br/><span>Tool — User Guide</span></h1>
+  <h1>Property Comparison<br/><span>Tool - User Guide</span></h1>
   <p>
     Compare manufacturing process paths, predict quality, and automatically
-    build your PowerPoint presentations — all from one desktop application.
+    build your PowerPoint presentations, all from one desktop application.
   </p>
   <div class="hero-pills">
     <span class="hero-pill">📊 Mechanical Properties</span>
     <span class="hero-pill">🧪 Chemistry Analysis</span>
-    <span class="hero-pill">🤖 ML Quality Prediction</span>
+    <span class="hero-pill">🤖 ML Quality Prediction (Coming Soon)</span>
     <span class="hero-pill">📑 PowerPoint Automation</span>
   </div>
 </div>
@@ -428,7 +472,7 @@
   <div class="label">What Is This Tool?</div>
   <h2>One tool, six powerful features</h2>
   <p class="desc">
-    This desktop application takes your Excel files — one file per manufacturing process path —
+    This desktop application takes your Excel files, one file per manufacturing process path,
     and automatically scores, ranks, and visualises each process. It also fills in your
     PowerPoint slides with charts and tables, so you spend less time formatting and more time
     making decisions.
@@ -438,22 +482,24 @@
     <div class="card">
       <div class="card-icon ci-blue">📊</div>
       <h3>Mechanical Properties</h3>
-      <p>Scores every process on Yield Strength, Tensile Strength, and Elongation — comparing how well each one meets your customer specifications.</p>
+      <p>Scores every process on Yield Strength, Tensile Strength, and Elongation, comparing how well each one meets your customer specifications.</p>
     </div>
     <div class="card">
       <div class="card-icon ci-teal">🧪</div>
       <h3>Chemistry Analysis</h3>
       <p>Plots the chemical composition (C, Si, Mn, P, S) and Carbon Equivalent for every process side by side, so differences are instantly visible.</p>
     </div>
-    <div class="card">
+    <div class="card card-soon">
+      <div class="coming-soon-badge">In Progress</div>
       <div class="card-icon ci-violet">🤖</div>
-      <h3>ML Quality Prediction</h3>
-      <p>Uses a machine-learning model to predict each process's Quality Index and shows which factors (mean YP, Mn content, etc.) drive quality the most.</p>
+      <h3>ML Quality Prediction (Coming Soon)</h3>
+      <p>An in-progress machine-learning workflow for estimating each process's Quality Index and highlighting which factors may influence quality the most.</p>
+      <div class="coming-soon-note">Preview feature: results are still being refined and should be treated as directional, not final production guidance.</div>
     </div>
     <div class="card">
       <div class="card-icon ci-amber">📋</div>
       <h3>Excel → Slides</h3>
-      <p>Copies rows from your Excel spreadsheet directly into a matching table inside your PowerPoint — no copy-pasting by hand.</p>
+      <p>Copies rows from your Excel spreadsheet directly into a matching table inside your PowerPoint, with no copy-pasting by hand.</p>
     </div>
     <div class="card">
       <div class="card-icon ci-rose">🖼</div>
@@ -463,7 +509,7 @@
     <div class="card">
       <div class="card-icon ci-green">📈</div>
       <h3>Boxplots → Slides</h3>
-      <p>Takes the charts generated by the analysis and drops them into the correct slide placeholders in bulk — no drag-and-drop required.</p>
+      <p>Takes the charts generated by the analysis and drops them into the correct slide placeholders in bulk, with no drag-and-drop required.</p>
     </div>
   </div>
 </section>
@@ -499,7 +545,7 @@
   <h2>What data do you need?</h2>
   <p class="desc">
     Each manufacturing process path is a single Excel (.xlsx) file. Put all your process files in
-    one folder — the tool will read every file in that folder automatically.
+    one folder, and the tool will read every file in that folder automatically.
   </p>
 
   <div class="two-col">
@@ -536,7 +582,7 @@
       </div>
       <div class="callout callout-info mt-2">
         <span class="callout-icon">ℹ️</span>
-        <div><strong>Carbon Equivalent is calculated automatically</strong> — you don't need a Ceq column.</div>
+        <div><strong>Carbon Equivalent is calculated automatically</strong> - you don't need a Ceq column.</div>
       </div>
     </div>
   </div>
@@ -584,7 +630,7 @@
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="chemistry">🧪 Chemistry Properties</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="cad">🖼 Copy CAD to Slides</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="boxplots">📈 Copy Boxplots to Slides</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="ml">🤖 ML Insights</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-guide-tab="ml">🤖 ML Insights (Coming Soon)</button>
     </div>
   </div>
 
@@ -595,12 +641,12 @@
         <h3>Excel to Slides</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
           You have a summary table in Excel and a PowerPoint template with a matching table.
-          This tab copies the data across automatically — row by row, cell by cell.
+          This tab copies the data across automatically, row by row, cell by cell.
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--amber)"></span><div><strong>Source Excel file</strong> — The .xlsx file containing your data table</div></li>
-          <li><span class="dot" style="background:var(--amber)"></span><div><strong>PowerPoint template</strong> — The .pptx file with the table you want to fill in</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>Source Excel file</strong> - The .xlsx file containing your data table</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>PowerPoint template</strong> - The .pptx file with the table you want to fill in</div></li>
         </ul>
       </div>
       <div>
@@ -622,13 +668,13 @@
         <h3>Mechanical Properties</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
           Scores and ranks every process by how well it meets your mechanical property specifications.
-          This is the core analysis tab — most users start here.
+          This is the core analysis tab. Most users start here.
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Data folder</strong> — Click Browse and select the folder with your .xlsx files</div></li>
-          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Thickness Min / Max (mm)</strong> — Only rows within this thickness range are included in the analysis. Example: 0.6 to 0.8 mm</div></li>
-          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Spec limits for YP, TS, El</strong> — Enter the customer's minimum and/or maximum for each property. You can leave a bound blank for one-sided specs</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Data folder</strong> - Click Browse and select the folder with your .xlsx files</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Thickness Min / Max (mm)</strong> - Only rows within this thickness range are included in the analysis. Example: 0.6 to 0.8 mm</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Spec limits for YP, TS, El</strong> - Enter the customer's minimum and/or maximum for each property. You can leave a bound blank for one-sided specs</div></li>
         </ul>
       </div>
       <div>
@@ -636,7 +682,7 @@
         <ul class="output-list">
           <li>
             <div class="output-icon" style="background:#dbeafe">📋</div>
-            <div><strong>process_ranking.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A table of all processes with their Quality Index (0–100) and rank — best process is Rank 1</span></div>
+            <div><strong>process_ranking.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A table of all processes with their Quality Index (0–100) and rank; best process is Rank 1</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#dcfce7">📊</div>
@@ -644,7 +690,7 @@
           </li>
           <li>
             <div class="output-icon" style="background:#dcfce7">🖼</div>
-            <div><strong>summary_table.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">A formatted image table showing Min / Median / Max / Mean statistics for each process — slide-ready</span></div>
+            <div><strong>summary_table.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">A formatted image table showing Min / Median / Max / Mean statistics for each process, slide-ready</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#dcfce7">📈</div>
@@ -667,9 +713,9 @@
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Data folder</strong> — Same folder as the Mechanical tab (files can contain both mechanical and chemistry columns)</div></li>
-          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Reference values (optional)</strong> — Enter a target or limit for any element. A reference line will be drawn on that element's chart</div></li>
-          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Chart size (optional)</strong> — Width and height of the output PNG in inches. Defaults to 12 × 6</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Data folder</strong> - Same folder as the Mechanical tab (files can contain both mechanical and chemistry columns)</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Reference values (optional)</strong> - Enter a target or limit for any element. A reference line will be drawn on that element's chart</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Chart size (optional)</strong> - Width and height of the output PNG in inches. Defaults to 12 x 6</div></li>
         </ul>
       </div>
       <div>
@@ -677,7 +723,7 @@
         <ul class="output-list">
           <li>
             <div class="output-icon" style="background:#dcfce7">📊</div>
-            <div><strong>Six boxplot images (one per element + Ceq)</strong><br/><span style="font-size:.84rem;color:var(--muted)">chemical_boxplot_C.png, chemical_boxplot_Si.png, ..., chemical_boxplot_Ceq.png — all processes compared side by side</span></div>
+            <div><strong>Six boxplot images (one per element + Ceq)</strong><br/><span style="font-size:.84rem;color:var(--muted)">chemical_boxplot_C.png, chemical_boxplot_Si.png, ..., chemical_boxplot_Ceq.png, all processes compared side by side</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#dbeafe">📋</div>
@@ -704,8 +750,8 @@
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--rose)"></span><div><strong>PowerPoint file</strong> — The presentation with named image placeholders (ISO / LH / RH)</div></li>
-          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> — The folder containing your NX CAD renders, named by part number</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>PowerPoint file</strong> - The presentation with named image placeholders (ISO / LH / RH)</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> - The folder containing your NX CAD renders, named by part number</div></li>
         </ul>
       </div>
       <div>
@@ -727,12 +773,12 @@
         <h3>Copy Boxplots to Slides</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
           After running the Mechanical or Chemistry analysis, you'll have a folder of chart images.
-          This tab inserts every chart into the correct slide placeholder automatically — no
+          This tab inserts every chart into the correct slide placeholder automatically, with no
           drag-and-drop needed.
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--green)"></span><div><strong>PowerPoint file</strong> — Your presentation template with image placeholders already set up</div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>PowerPoint file</strong> - Your presentation template with image placeholders already set up</div></li>
         </ul>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">💡</span>
@@ -755,20 +801,24 @@
     <div class="tab-detail mb-3">
       <div>
         <div class="tab-num" style="background:var(--violet)">6</div>
-        <h3>ML Insights</h3>
+        <h3>ML Insights (Coming Soon)</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
-          Uses a machine-learning model to understand <em>why</em> certain processes score higher. It
-          predicts each process's Quality Index and tells you which input factors matter most.
+          This feature is still in progress. It is intended to use a machine-learning model to help explain
+          <em>why</em> certain processes score higher, but any outputs should currently be treated as preview-only.
         </p>
+        <div class="callout callout-special mt-2">
+          <span class="callout-icon">🚧</span>
+          <div><strong>Coming soon / preview workflow</strong> Use this tab as an early-look capability only. The ML results are still being tuned and are not yet positioned as final decision-quality outputs.</div>
+        </div>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Data folder</strong> — Same folder as the other tabs</div></li>
-          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Thickness Min / Max</strong> — Same values you used in the Mechanical tab</div></li>
-          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Spec limits for YP, TS, El</strong> — Same values you used in the Mechanical tab</div></li>
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Data folder</strong> - Same folder as the other tabs</div></li>
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Thickness Min / Max</strong> - Same values you used in the Mechanical tab</div></li>
+          <li><span class="dot" style="background:var(--violet)"></span><div><strong>Spec limits for YP, TS, El</strong> - Same values you used in the Mechanical tab</div></li>
         </ul>
         <div class="callout callout-warn mt-2">
           <span class="callout-icon">⚠️</span>
-          <div><strong>Best with 5 or more process files</strong> — The model gives meaningful predictions when there are enough data points. With fewer than 4 files, it returns a fallback result.</div>
+          <div><strong>Best with 5 or more process files</strong> - The model gives meaningful predictions when there are enough data points. With fewer than 4 files, it returns a fallback result.</div>
         </div>
       </div>
       <div>
@@ -780,11 +830,11 @@
           </li>
           <li>
             <div class="output-icon" style="background:#ede9fe">🏆</div>
-            <div><strong>ml_feature_importance.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A ranked list of the input factors (e.g., average Yield Strength, Manganese content) that most influence the Quality Index — tells you what to focus on</span></div>
+            <div><strong>ml_feature_importance.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A ranked list of the input factors (e.g., average Yield Strength, Manganese content) that most influence the Quality Index. This tells you what to focus on</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#dbeafe">📋</div>
-            <div><strong>ml_dataset.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">The full feature table used to train the model — useful for further analysis in Excel</span></div>
+            <div><strong>ml_dataset.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">The full feature table used to train the model, useful for further analysis in Excel</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#fef3c7">📄</div>
@@ -861,7 +911,7 @@
 <section id="outputs">
   <div class="label">Output Reference</div>
   <h2>All output files at a glance</h2>
-  <p class="desc">Every output is saved directly into the input folder you selected (or alongside the PowerPoint file). No files are ever overwritten — updated presentations are always saved as a new file.</p>
+  <p class="desc">Every output is saved directly into the input folder you selected (or alongside the PowerPoint file). No files are ever overwritten; updated presentations are always saved as a new file.</p>
 
   <div class="tbl-wrap">
     <table>
@@ -878,7 +928,7 @@
           <td>process_ranking.csv</td>
           <td>Mechanical</td>
           <td><span class="pill pill-csv">CSV</span></td>
-          <td>Process name, Quality Index (0–100), and rank for every process — open in Excel for easy sorting</td>
+          <td>Process name, Quality Index (0–100), and rank for every process; open in Excel for easy sorting</td>
         </tr>
         <tr>
           <td>process_ranking_details.csv</td>
@@ -890,7 +940,7 @@
           <td>summary_table.png</td>
           <td>Mechanical</td>
           <td><span class="pill pill-png">PNG</span></td>
-          <td>A ready-to-use image table showing Min / Median / Max / Mean statistics for each process — drop it straight into a slide</td>
+          <td>A ready-to-use image table showing Min / Median / Max / Mean statistics for each process; drop it straight into a slide</td>
         </tr>
         <tr>
           <td>boxplot_YP_(MPa).png</td>
@@ -920,29 +970,29 @@
           <td>chemical_boxplot_C.png<br/>chemical_boxplot_Si.png<br/>… (one per element + Ceq)</td>
           <td>Chemistry</td>
           <td><span class="pill pill-png">PNG</span></td>
-          <td>One chart per chemical element showing how all processes compare — seven charts in total including Carbon Equivalent</td>
+          <td>One chart per chemical element showing how all processes compare, with seven charts in total including Carbon Equivalent</td>
         </tr>
         <tr>
           <td>ml_predictions.csv</td>
-          <td>ML Insights</td>
+          <td>ML Insights (Coming Soon)</td>
           <td><span class="pill pill-csv">CSV</span></td>
           <td>Each process's actual Quality Index alongside the model's predicted value and the error, so you can see how closely the model matched reality</td>
         </tr>
         <tr>
           <td>ml_feature_importance.csv</td>
-          <td>ML Insights</td>
+          <td>ML Insights (Coming Soon)</td>
           <td><span class="pill pill-csv">CSV</span></td>
-          <td>A ranked list of input factors (e.g., mean YP, Mn content) that most drive the Quality Index — use this to target process improvements</td>
+          <td>A ranked list of input factors (e.g., mean YP, Mn content) that most drive the Quality Index; use this to target process improvements</td>
         </tr>
         <tr>
           <td>ml_dataset.csv</td>
-          <td>ML Insights</td>
+          <td>ML Insights (Coming Soon)</td>
           <td><span class="pill pill-csv">CSV</span></td>
-          <td>The full data table used to train the model — every calculated feature alongside the Quality Index target</td>
+          <td>The full data table used to train the model, with every calculated feature alongside the Quality Index target</td>
         </tr>
         <tr>
           <td>ml_metrics.json</td>
-          <td>ML Insights</td>
+          <td>ML Insights (Coming Soon)</td>
           <td><span class="pill pill-json">JSON</span></td>
           <td>A summary of model accuracy: Mean Absolute Error, R² score, how many processes were in the training/test sets, and the date/time the analysis ran</td>
         </tr>
@@ -950,7 +1000,7 @@
           <td>*_updated.pptx</td>
           <td>Tabs 4, 5, 6</td>
           <td><span class="pill pill-pptx">PPTX</span></td>
-          <td>Your original presentation with tables and/or images populated. The original is never changed — always a new file alongside it</td>
+          <td>Your original presentation with tables and/or images populated. The original is never changed; a new file is always created alongside it</td>
         </tr>
       </tbody>
     </table>
@@ -973,7 +1023,7 @@
       <span class="flow-arrow">→</span>
       <div class="flow-step">🧪 Tab 2: Chemistry</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">🤖 Tab 3: ML Insights</div>
+      <div class="flow-step">🤖 Tab 3: ML Insights (Coming Soon)</div>
       <span class="flow-arrow">→</span>
       <div class="flow-step">📈 Tab 6: Charts → Slides</div>
       <span class="flow-arrow">→</span>
@@ -988,16 +1038,16 @@
       <h3>Quick mechanical ranking only</h3>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Prepare your Excel files</h4><p>One file per process, all in one folder.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 1 — Mechanical Properties</h4><p>Enter thickness range and spec limits, then click Run.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open process_ranking.csv</h4><p>Your processes are ranked with a Quality Index — done!</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 1 - Mechanical Properties</h4><p>Enter thickness range and spec limits, then click Run.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open process_ranking.csv</h4><p>Your processes are ranked with a Quality Index. Done.</p></div></div>
       </div>
     </div>
     <div>
       <h3>Auto-populate a PowerPoint</h3>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Tab 1 and Tab 2</h4><p>This generates all the chart images.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 6 — Copy Boxplots</h4><p>Charts are inserted into your template slides.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Tab 4 — Excel to Slides</h4><p>The ranking table is added to your presentation. Open *_updated.pptx and you're done.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 6 - Copy Boxplots</h4><p>Charts are inserted into your template slides.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Tab 4 - Excel to Slides</h4><p>The ranking table is added to your presentation. Open *_updated.pptx and you're done.</p></div></div>
       </div>
     </div>
   </div>
@@ -1018,7 +1068,7 @@
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
       <h3>Column names not recognised</h3>
-      <p>Check that your column names match one of the accepted names listed in the Data Format section. The tool logs which columns it found — look at the console output in the GUI after running.</p>
+      <p>Check that your column names match one of the accepted names listed in the Data Format section. The tool logs which columns it found, so look at the console output in the GUI after running.</p>
     </div>
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
@@ -1048,14 +1098,14 @@
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
       <h3>I only have chemistry data, no mechanical</h3>
-      <p>That's fine — go straight to Tab 2 (Chemistry Properties). The chemistry and mechanical analyses are completely independent. You don't need both to use either tab.</p>
+      <p>That's fine. Go straight to Tab 2 (Chemistry Properties). The chemistry and mechanical analyses are completely independent. You don't need both to use either tab.</p>
     </div>
   </div>
 
   <div class="callout callout-tip mt-3">
     <span class="callout-icon">💡</span>
     <div>
-      <strong>All outputs are saved automatically</strong> — you never need to click Save. After clicking Run on any tab, check your input folder for new files. The application also prints a confirmation message in the console panel.
+      <strong>All outputs are saved automatically</strong> - you never need to click Save. After clicking Run on any tab, check your input folder for new files. The application also prints a confirmation message in the console panel.
     </div>
   </div>
 </section>
@@ -1075,6 +1125,7 @@
         <h3>Prerequisites</h3>
         <ul class="check-list mt-1">
           <li>Python 3.10 or newer</li>
+          <li>Build reference environment: Python 3.13.12 was used when this app was built, because the packaging workflow was restricted to <code>pyinstaller==6.11.1</code></li>
           <li>Git installed and available in your terminal</li>
           <li>Microsoft Edge WebView2 runtime on Windows (usually already installed on Windows 10/11)</li>
         </ul>
@@ -1308,7 +1359,7 @@ ls</code></pre>
 
 <!-- FOOTER -->
 <footer>
-  <strong>Property Comparison &amp; ML Quality Insights — User Guide</strong><br/>
+  <strong>Property Comparison &amp; ML Quality Insights - User Guide</strong><br/>
   Compare manufacturing process paths · Analyse chemistry · Predict quality · Build presentations automatically<br/><br/>
   <span style="color:#475569">Desktop application built for materials engineering process comparison</span>
 </footer>

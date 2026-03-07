@@ -12,7 +12,7 @@ from gui.theme import FONTS, COLORS
 
 def create_ml_insights_tab(notebook, *_callbacks_unused):
     """
-    ML Insights tab — redesigned UI, original logic preserved.
+    ML Insights (Coming Soon) tab — redesigned UI, original logic preserved.
 
     Sections:
       1. Input Folder
@@ -22,7 +22,7 @@ def create_ml_insights_tab(notebook, *_callbacks_unused):
       5. Footer: status label + progress bar + log + watermark
     """
     tab = ttk.Frame(notebook)
-    notebook.add(tab, text="ML Insights")
+    notebook.add(tab, text="ML Insights (Coming Soon)")
     tab.columnconfigure(0, weight=1)
 
     # ── State variables ────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ def create_ml_insights_tab(notebook, *_callbacks_unused):
     btn_row.grid(row=3, column=0, sticky="ew")
     btn_row.columnconfigure(0, weight=1)
 
-    run_btn = ttk.Button(btn_row, text="Run ML Insights", bootstyle="success")
+    run_btn = ttk.Button(btn_row, text="Run ML Insights (Coming Soon)", bootstyle="success")
     run_btn.grid(row=0, column=0, padx=4, pady=2, sticky="ew")
 
     # ── 5. Footer: status + progress + log + watermark ────────────────────
@@ -191,12 +191,12 @@ def create_ml_insights_tab(notebook, *_callbacks_unused):
             set_progress(100)
             tab.after(0, status_var.set, "Completed")
 
-            log("ML Insights completed.")
+            log("ML Insights (Coming Soon) completed.")
             log(f"Dataset:            {artifacts.dataset_csv}")
             log(f"Predictions:        {artifacts.predictions_csv}")
             log(f"Feature importance: {artifacts.feature_importance_csv}")
             log(f"Metrics:            {artifacts.metrics_json}")
-            tab.after(0, messagebox.showinfo, "Success", "ML Insights completed successfully.")
+            tab.after(0, messagebox.showinfo, "Success", "ML Insights (Coming Soon) completed successfully.")
 
         except Exception as e:
             set_progress(0)

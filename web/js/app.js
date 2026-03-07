@@ -54,7 +54,7 @@
       statusId: 'ml-status',
       logId: 'ml-log',
       runButtons: ['ml-run-btn'],
-      toastName: 'ML Insights',
+      toastName: 'ML Insights (Coming Soon)',
     },
   };
 
@@ -426,7 +426,7 @@
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const folder = byId('ml-folder')?.value?.trim() || '';
-      if (!folder) throw new Error('Please select an input folder for ML insights.');
+      if (!folder) throw new Error('Please select an input folder for ML Insights (Coming Soon).');
 
       const payload = {
         folder,
@@ -440,9 +440,9 @@
         el_max: parseNum(byId('ml-el-max')?.value),
       };
 
-      setRunning('ml', true, 'Starting ML workflow...');
+      setRunning('ml', true, 'Starting ML workflow (coming soon)...');
       setProgress('ml', 5);
-      appendLog('ml', 'Dispatching ML Insights task...', 'info');
+      appendLog('ml', 'Dispatching ML Insights (Coming Soon) task...', 'info');
 
       await window.pywebview.api.run_ml_insights(payload);
     } catch (err) {
