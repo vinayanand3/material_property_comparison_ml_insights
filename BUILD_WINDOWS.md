@@ -17,42 +17,11 @@ Build reference notes:
 - Packaging was constrained to `pyinstaller==6.11.1`
 - Build on Windows if you want a Windows `.exe`
 
-## 1. Open the project on the Windows machine
+## 1. Open the project in VS Code
 
-If you do not already have the repo on the Windows laptop:
+Open the project folder in VS Code on the Windows machine.
 
-```powershell
-git clone https://github.com/vinayanand3/material_property_comparison_ml_insights.git
-cd material_property_comparison_ml_insights
-```
-
-If you already cloned it earlier:
-
-```powershell
-cd material_property_comparison_ml_insights
-git pull origin main
-```
-
-## 2. Confirm you are on the correct branch
-
-```powershell
-git branch
-```
-
-You should be on:
-
-```text
-main
-```
-
-If not, switch and update:
-
-```powershell
-git checkout main
-git pull origin main
-```
-
-## 3. Open a terminal in the project root
+## 2. Open a terminal in the project root
 
 Run all remaining commands from the folder that contains:
 
@@ -69,7 +38,7 @@ You can verify with:
 dir
 ```
 
-## 4. Create a virtual environment
+## 3. Create a virtual environment
 
 Recommended on Windows:
 
@@ -83,7 +52,7 @@ If `py -3.13` is not available but Python 3.13.12 is installed differently, use:
 python -m venv .venv
 ```
 
-## 5. Activate the virtual environment
+## 4. Activate the virtual environment
 
 In PowerShell:
 
@@ -99,19 +68,19 @@ In Command Prompt:
 
 After activation, your terminal should show the virtual environment name, usually `(.venv)`.
 
-## 6. Upgrade pip
+## 5. Upgrade pip
 
 ```powershell
 python -m pip install --upgrade pip
 ```
 
-## 7. Install project dependencies
+## 6. Install project dependencies
 
 ```powershell
 pip install -r logic\requirements.txt
 ```
 
-## 8. Install the required PyInstaller version
+## 7. Install the required PyInstaller version
 
 Use the exact version below:
 
@@ -119,7 +88,7 @@ Use the exact version below:
 pip install pyinstaller==6.11.1
 ```
 
-## 9. Verify key package versions
+## 8. Verify key package versions
 
 ```powershell
 python --version
@@ -131,7 +100,7 @@ Expected:
 - Python should report `3.13.12` if you are matching the build reference environment
 - PyInstaller should report `6.11.1`
 
-## 10. Run the app once before packaging
+## 9. Run the app once before packaging
 
 ```powershell
 python app.py
@@ -147,7 +116,7 @@ Confirm the following before building:
 
 Close the app after the sanity check.
 
-## 11. Clean old build artifacts if they exist
+## 10. Clean old build artifacts if they exist
 
 If you have built the app before, remove old packaging output first:
 
@@ -159,7 +128,7 @@ del /q MaterialsEngineering.spec
 
 If a file or folder is missing, Windows may show a message. That is fine.
 
-## 12. Run PyInstaller
+## 11. Run PyInstaller
 
 Run this exact command from the project root:
 
@@ -180,7 +149,7 @@ What this does:
 - `--add-data` bundles the frontend, logic modules, and guide file
 - `--name` sets the final executable name
 
-## 13. Wait for the build to finish
+## 12. Wait for the build to finish
 
 If the build succeeds, PyInstaller will create:
 
@@ -194,7 +163,7 @@ The final executable will be:
 dist\MaterialsEngineering.exe
 ```
 
-## 14. Test the generated EXE on the build machine
+## 13. Test the generated EXE on the build machine
 
 Double-click:
 
@@ -210,7 +179,7 @@ Verify:
 - Mechanical and Chemistry tabs still run
 - PowerPoint workflows still open file dialogs correctly
 
-## 15. Distribute the EXE
+## 14. Distribute the EXE
 
 Share this file:
 
@@ -225,7 +194,7 @@ Typical sharing options:
 - SharePoint
 - Internal shared drive
 
-## 16. Recommended final validation
+## 15. Recommended final validation
 
 Before sending it broadly, test the EXE on another Windows machine if possible.
 

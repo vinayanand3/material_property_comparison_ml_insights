@@ -118,12 +118,12 @@ class API:
     # ── File / Folder dialogs ──────────────────────────────────────────────
 
     def browse_folder(self):
-        result = self.window.create_file_dialog(webview.FOLDER_DIALOG)
+        result = self.window.create_file_dialog(webview.FileDialog.FOLDER)
         return result[0] if result else None
 
     def browse_file(self, file_types=None):
         ft = tuple(file_types) if file_types else ()
-        result = self.window.create_file_dialog(webview.OPEN_DIALOG, file_types=ft)
+        result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=ft)
         return result[0] if result else None
 
     # ── Excel → PPT ────────────────────────────────────────────────────────

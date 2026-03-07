@@ -34,7 +34,7 @@ class CombinedGUI(ttk.Window):
         self.geometry("760x700")
 
         # Window icon (silently skipped if not found)
-        icon_path = resource_path("assets/my_icon.ico")
+        icon_path = resource_path("assets/materials_engineering_icon.ico")
         try:
             self.iconbitmap(icon_path)
         except Exception:

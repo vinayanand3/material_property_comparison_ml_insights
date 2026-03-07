@@ -631,11 +631,5 @@
     wireConsoleResizers();
     exposeGlobals();
     initDefaults();
-
-    // Give pywebview a moment to attach before assuming static preview mode.
-    const ready = await waitForPywebview(1200);
-    if (!ready) {
-      showToast('Running in static preview mode (pywebview API not attached).', 'warning', 4500);
-    }
   });
 })();
