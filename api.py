@@ -94,6 +94,9 @@ class API:
     def _log(self, tab: str, msg: str):
         self._emit(tab, "log", str(msg).rstrip())
 
+    def _table(self, tab: str, title: str, columns: list[str], rows: list[list[str]]):
+        self._emit(tab, "table", {"title": title, "columns": columns, "rows": rows})
+
     def _progress(self, tab: str, pct: int, msg: str = ""):
         self._emit(tab, "progress", {"pct": int(pct), "msg": msg})
 
@@ -255,7 +258,12 @@ class API:
                             lambda x: f"{x:.0f}" if pd.notna(x) else ""
                         )
                     self._log("mechanical", "\n=== Process Scores (caret=1.0, QI=100) ===")
-                    self._log("mechanical", disp.to_string(index=False))
+                    self._table(
+                        "mechanical",
+                        "Process Scores (caret=1.0, QI=100)",
+                        columns=list(disp.columns),
+                        rows=disp.fillna("").astype(str).values.tolist(),
+                    )
 
                     self._progress("mechanical", 100, "Complete!")
                     self._emit("mechanical", "done", {"status": "success", "folder": folder})

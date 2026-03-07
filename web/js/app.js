@@ -157,6 +157,52 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  function appendTable(tab, payload) {
+    const cfg = TAB_CONFIG[tab];
+    if (!cfg) return;
+    const log = byId(cfg.logId);
+    if (!log) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'console-table-wrap';
+
+    if (payload?.title) {
+      const title = document.createElement('div');
+      title.className = 'console-table-title';
+      title.textContent = payload.title;
+      wrap.appendChild(title);
+    }
+
+    const table = document.createElement('table');
+    table.className = 'console-table';
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    for (const col of payload?.columns || []) {
+      const th = document.createElement('th');
+      th.textContent = col;
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    for (const row of payload?.rows || []) {
+      const tr = document.createElement('tr');
+      for (const cell of row) {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+
   function showToast(message, type = 'success', timeout = 3200) {
     const host = byId('toast-container');
     if (!host) return;
@@ -461,6 +507,39 @@
     if (log) log.innerHTML = '';
   }
 
+  function wireConsoleResizers() {
+    document.querySelectorAll('.console-resizer').forEach((handle) => {
+      handle.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        const wrapper = handle.closest('.console-wrapper');
+        if (!wrapper) return;
+
+        const startY = event.clientY;
+        const startHeight = wrapper.getBoundingClientRect().height;
+        const minHeight = 120;
+        const maxHeight = Math.max(minHeight, Math.floor(window.innerHeight * 0.55));
+
+        const onMove = (moveEvent) => {
+          const delta = moveEvent.clientY - startY;
+          const nextHeight = Math.max(minHeight, Math.min(maxHeight, startHeight - delta));
+          wrapper.style.height = `${nextHeight}px`;
+        };
+
+        const onUp = () => {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          document.body.style.userSelect = '';
+          document.body.style.cursor = '';
+        };
+
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'ns-resize';
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  }
+
   function handlePyEvent(payload) {
     const tab = payload?.tab;
     const event = payload?.event;
@@ -479,6 +558,11 @@
       const lowered = text.toLowerCase();
       const kind = lowered.includes('[error]') ? 'error' : (lowered.includes('warning') ? 'warn' : 'info');
       appendLog(tab, text, kind);
+      return;
+    }
+
+    if (event === 'table') {
+      appendTable(tab, data || {});
       return;
     }
 
@@ -544,6 +628,7 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     wireNavigation();
+    wireConsoleResizers();
     exposeGlobals();
     initDefaults();
 
