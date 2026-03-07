@@ -9,6 +9,10 @@ PyInstaller build (Windows):
         --icon "assets/materials_engineering_icon.ico" \
         --add-data "web;web" \
         --add-data "logic;logic" \
+        --add-data "template.pptx;." \
+        --add-data "model_parts_list.xlsx;." \
+        --add-data "parts_identifier.xlsx;." \
+        --add-data "NX_CAD_related;NX_CAD_related" \
         --add-data "USER_GUIDE.html;." \
         --name "MaterialsEngineering"
 """

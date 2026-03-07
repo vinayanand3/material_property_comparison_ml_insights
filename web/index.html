@@ -104,6 +104,19 @@
       </svg>
       Help
     </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Templates and Scripts</div>
+
+    <button class="nav-btn" data-tab="templates">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+        <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+        <path d="M12 11v6"/>
+        <path d="M9.5 14.5 12 17l2.5-2.5"/>
+      </svg>
+      Templates &amp; Scripts
+    </button>
   </nav>
 
   <!-- ── Tab content ────────────────────────────────────────────────── -->
@@ -628,6 +641,69 @@
             <div>If you are preparing input files for the first time.</div>
             <div>If you need the exact meaning of a tab, button, or output file.</div>
             <div>If you are packaging the application into an executable for team distribution.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="watermark">Created by Vinay Bhaskarl<a class="watermark-link" href="https://www.linkedin.com/in/vinayanand2/" target="_blank" rel="noopener noreferrer">a</a></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 8 — Templates and Scripts
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-templates">
+      <div class="pane-header">
+        <h2>Templates &amp; Scripts</h2>
+        <p>Download starter files for PowerPoint workflows and NX screenshot capture. These are editable working copies for your own use.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Bundle 1 — Templates</div>
+          <div class="card-body templates-card-body">
+            <div class="templates-copy">
+              <div class="templates-lead">Includes the baseline files used to prepare slide templates and model-part lists.</div>
+              <div class="templates-list">
+                <div><strong>template.pptx</strong> — starter presentation template for slide workflows</div>
+                <div><strong>model_parts_list.xlsx</strong> — editable model/part list workbook</div>
+              </div>
+            </div>
+            <div class="action-bar templates-actions">
+              <button class="btn btn-primary" type="button" onclick="downloadTemplatesBundle()">Download Templates Bundle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Bundle 2 — NX Scripts</div>
+          <div class="card-body templates-card-body">
+            <div class="templates-copy">
+              <div class="templates-lead">Includes the identifier workbook plus both NX screenshot journals. The vehicle-level script can be customized before download.</div>
+              <div class="templates-list">
+                <div><strong>parts_identifier.xlsx</strong> — starter identifier workbook for NX screenshot runs</div>
+                <div><strong>NX_screenshots_Component_level.py</strong> — direct download for component-level screenshots in NX</div>
+                <div><strong>NX_screenshots_Vehicle_level.py</strong> — optionally customized with your vehicle-level reference part identifier</div>
+              </div>
+            </div>
+
+            <div class="card inset-card">
+              <div class="card-title">Vehicle-Level Script Customization</div>
+              <div class="card-body">
+                <div class="field">
+                  <label>Vehicle reference part number  <span class="field-hint">(optional)</span></label>
+                  <input type="text" id="templates-vehicle-part" placeholder="Example: 4660_DIT_P42S_SUBASM">
+                </div>
+                <div class="templates-note">
+                  If provided, the downloaded vehicle-level script will replace the default reference identifier in the script. If left blank, the script is downloaded unchanged.
+                </div>
+              </div>
+            </div>
+
+            <div class="action-bar templates-actions">
+              <button class="btn btn-primary" type="button" onclick="downloadNxScriptsBundle()">Download NX Scripts Bundle</button>
+            </div>
           </div>
         </div>
       </div>

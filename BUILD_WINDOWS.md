@@ -137,6 +137,10 @@ pyinstaller --onefile --noconsole app.py `
   --icon "assets/materials_engineering_icon.ico" `
   --add-data "web;web" `
   --add-data "logic;logic" `
+  --add-data "template.pptx;." `
+  --add-data "model_parts_list.xlsx;." `
+  --add-data "parts_identifier.xlsx;." `
+  --add-data "NX_CAD_related;NX_CAD_related" `
   --add-data "USER_GUIDE.html;." `
   --hidden-import "numpy._core._exceptions" `
   --collect-submodules "numpy" `
@@ -149,7 +153,7 @@ What this does:
 - `--onefile` creates a single executable
 - `--noconsole` hides the terminal window for end users
 - `--icon` sets the app icon
-- `--add-data` bundles the frontend, logic modules, and guide file
+- `--add-data` bundles the frontend, logic modules, templates, NX scripts, and guide file
 - `--hidden-import` forces a NumPy internal module that may otherwise be missed
 - `--collect-submodules` ensures NumPy and Pandas internals are bundled into the EXE
 - `--name` sets the final executable name

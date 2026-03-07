@@ -15,8 +15,10 @@ import io
 import json
 import logging
 import os
+import re
 import sys
 import threading
+import zipfile
 from pathlib import Path
 from typing import Optional
 
@@ -125,6 +127,72 @@ class API:
         ft = tuple(file_types) if file_types else ()
         result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=ft)
         return result[0] if result else None
+
+    def save_file(self, suggested_name: str):
+        result = self.window.create_file_dialog(
+            webview.FileDialog.SAVE,
+            save_filename=suggested_name,
+        )
+        return result if isinstance(result, str) else (result[0] if result else None)
+
+    def _write_zip_bundle(self, destination: str, files: list[tuple[str, bytes]]):
+        dest = Path(destination)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for arcname, content in files:
+                zf.writestr(arcname, content)
+        return str(dest)
+
+    def _read_resource_bytes(self, relative_path: str) -> bytes:
+        path = Path(self._resource_path(relative_path))
+        if not path.exists():
+            raise FileNotFoundError(f"Bundled file not found: {relative_path}")
+        return path.read_bytes()
+
+    def _customize_vehicle_script(self, raw_text: str, vehicle_part_identifier: str) -> str:
+        part = vehicle_part_identifier.strip()
+        if not part:
+            return raw_text
+        replacement = f"ALWAYS_SHOW_IDENTIFIER = {json.dumps(part)}"
+        return re.sub(
+            r'ALWAYS_SHOW_IDENTIFIER\s*=\s*"[^"]*"',
+            replacement,
+            raw_text,
+            count=1,
+        )
+
+    def export_templates_bundle(self):
+        save_path = self.save_file("templates_and_models_bundle.zip")
+        if not save_path:
+            return {"status": "cancelled"}
+
+        files = [
+            ("template.pptx", self._read_resource_bytes("template.pptx")),
+            ("model_parts_list.xlsx", self._read_resource_bytes("model_parts_list.xlsx")),
+        ]
+        output = self._write_zip_bundle(save_path, files)
+        return {"status": "success", "output": output}
+
+    def export_nx_scripts_bundle(self, vehicle_part_identifier: str = ""):
+        save_path = self.save_file("nx_scripts_bundle.zip")
+        if not save_path:
+            return {"status": "cancelled"}
+
+        vehicle_text = self._read_resource_bytes(
+            "NX_CAD_related/NX_screenshots_Vehicle_level.py"
+        ).decode("utf-8")
+        vehicle_text = self._customize_vehicle_script(vehicle_text, vehicle_part_identifier)
+
+        files = [
+            ("parts_identifier.xlsx", self._read_resource_bytes("parts_identifier.xlsx")),
+            (
+                "NX_screenshots_Component_level.py",
+                self._read_resource_bytes("NX_CAD_related/NX_screenshots_Component_level.py"),
+            ),
+            ("NX_screenshots_Vehicle_level.py", vehicle_text.encode("utf-8")),
+        ]
+        output = self._write_zip_bundle(save_path, files)
+        return {"status": "success", "output": output}
 
     # ── Excel → PPT ────────────────────────────────────────────────────────
 

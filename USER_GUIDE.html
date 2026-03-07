@@ -656,6 +656,31 @@
           <li><span class="dot" style="background:var(--amber)"></span><div><strong>Source Excel file</strong> - The .xlsx file containing your data table</div></li>
           <li><span class="dot" style="background:var(--amber)"></span><div><strong>PowerPoint template</strong> - The .pptx file with the table you want to fill in</div></li>
         </ul>
+        <div class="callout callout-info mt-2">
+          <span class="callout-icon">📦</span>
+          <div>
+            <strong>Use the Templates and Scripts section as your starting point</strong>
+            If you are preparing this workflow for the first time, open the <strong>Templates and Scripts</strong> section in the application and download the <strong>Templates Bundle</strong>. That bundle contains <code>template.pptx</code> and <code>model_parts_list.xlsx</code>. These are starter files meant to save setup time. You are expected to copy them, rename them for your project, and edit them freely to fit your own slide layout and part list.
+          </div>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">What the Templates Bundle is for</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong><code>template.pptx</code></strong> - A starter PowerPoint file that gives you a baseline slide structure for table-based slide automation. Use it when you do not want to build a PowerPoint table layout from scratch.</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong><code>model_parts_list.xlsx</code></strong> - A starter Excel workbook that helps you organise the rows you plan to push into PowerPoint. Treat this as a working template, not a locked format. You can add rows, rename sheets, and adapt the content to your reporting process.</div></li>
+        </ul>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Important intent of these starter files</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>They are guides, not final master files</strong> - The download exists so users can begin with something concrete instead of a blank PowerPoint or blank workbook.</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>You should customize them for your own program</strong> - Change titles, table headers, row content, formatting, placeholder text, and file names as needed for your team.</div></li>
+          <li><span class="dot" style="background:var(--amber)"></span><div><strong>The app does not require the downloaded file names to remain unchanged</strong> - What matters is the structure you build and then choose when you browse for the Excel source file and the PowerPoint template in this tab.</div></li>
+        </ul>
+        <div class="callout callout-tip mt-2">
+          <span class="callout-icon">🧭</span>
+          <div>
+            <strong>Recommended first-time setup sequence</strong>
+            Download the Templates Bundle, open <code>model_parts_list.xlsx</code> and populate your rows, open <code>template.pptx</code> and make sure its table layout matches the Excel structure you want to export, then return to the <strong>Excel to Slides</strong> tab and run the transfer.
+          </div>
+        </div>
       </div>
       <div>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
@@ -762,12 +787,38 @@
           <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> - A single folder containing the CAD screenshots. The tool indexes files in that folder only, not nested subfolders</div></li>
         </ul>
         <div class="callout callout-info mt-2">
+          <span class="callout-icon">📦</span>
+          <div>
+            <strong>Use the NX Scripts Bundle to prepare your CAD screenshots</strong>
+            If you do not already have a standard NX screenshot workflow, open the <strong>Templates and Scripts</strong> section in the application and download the <strong>NX Scripts Bundle</strong>. That bundle contains <code>parts_identifier.xlsx</code>, <code>NX_screenshots_Component_level.py</code>, and <code>NX_screenshots_Vehicle_level.py</code>. Together, these files are intended to help you generate screenshot files that match the naming and placement logic used by this tab.
+          </div>
+        </div>
+        <div class="callout callout-info mt-2">
           <span class="callout-icon">📋</span>
           <div><strong>Required slide table</strong> Each slide must contain a table with a header that normalises to <code>Part Number</code>. The tool scans that column to decide which CAD images belong on the slide.</div>
         </div>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">🧭</span>
           <div><strong>Required placeholders</strong> Use placeholders named <code>ISO</code>, <code>LH</code>, and <code>RH</code>. For ISO, visible text such as <code>ISO View</code> also works. For LH and RH, use exact labels.</div>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">What each download in the NX Scripts Bundle is for</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>parts_identifier.xlsx</code></strong> - A starter workbook for building or maintaining the part-identifier list you want to capture from NX. This is a guide file so users have a clear place to begin collecting the identifiers that will later drive screenshot generation.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>NX_screenshots_Component_level.py</code></strong> - A direct-use NX Python journal for taking component-level screenshots. Download it, place your identifier list beside it, and run it in NX when you want isolated component images.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>NX_screenshots_Vehicle_level.py</code></strong> - A vehicle-context NX Python journal for cases where each captured part should be shown together with a constant reference vehicle-level assembly or subassembly.</div></li>
+        </ul>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Vehicle-level script customization behavior</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>If you enter a vehicle-level reference part number before download</strong> - The application rewrites the downloaded vehicle-level script so the built-in reference identifier is replaced with your value. This saves the user from opening the script and manually editing the constant first.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>If you leave the input blank</strong> - The vehicle-level script is downloaded exactly as bundled, with its existing default reference identifier still in place. This is useful if you want to edit the script later yourself or if the existing default is already correct for your environment.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>The component-level script does not need this prompt</strong> - It is downloaded directly because its intended use is simpler: isolate and capture components without requiring a persistent vehicle-level reference part.</div></li>
+        </ul>
+        <div class="callout callout-special mt-2">
+          <span class="callout-icon">🧩</span>
+          <div>
+            <strong>Why these files are bundled together</strong>
+            The intent is to give the user one complete starter package for the CAD-image workflow: an identifier workbook to prepare the capture list, a component-level NX journal for direct part screenshots, and a vehicle-level NX journal for context-aware screenshots. The user can then generate images, review or rename them if needed, and finally run <strong>Copy CAD to Slides</strong> to place them into PowerPoint.
+          </div>
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Images folder rules</h4>
         <ul class="field-list">
@@ -790,6 +841,13 @@
           <li><span class="dot" style="background:var(--rose)"></span><div><strong>Slash pair</strong> - Example: <code>74332/3 6RR0A</code>. The tool expands this to <code>74332 6RR0A</code> for <code>RH</code> and <code>74333 6RR0A</code> for <code>LH</code></div></li>
           <li><span class="dot" style="background:var(--rose)"></span><div><strong>ISO is handled separately</strong> - If an ISO placeholder exists and an ISO image is found, the tool can populate ISO in addition to LH / RH. LH and RH still require non-ISO image files</div></li>
         </ul>
+        <div class="callout callout-tip mt-2">
+          <span class="callout-icon">🔁</span>
+          <div>
+            <strong>Recommended end-to-end CAD workflow</strong>
+            Download the NX Scripts Bundle, adapt <code>parts_identifier.xlsx</code> to your project list, run the appropriate NX journal to create screenshots, review the output filenames in your screenshots folder, make sure your slide placeholders and slide table follow the rules described here, and then run <strong>Copy CAD to Slides</strong>.
+          </div>
+        </div>
       </div>
       <div>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>

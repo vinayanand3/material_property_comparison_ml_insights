@@ -346,6 +346,31 @@
     }
   }
 
+  async function downloadTemplatesBundle() {
+    try {
+      if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
+      const result = await window.pywebview.api.export_templates_bundle();
+      if (result?.status === 'cancelled') return;
+      if (result?.error) throw new Error(result.error);
+      showToast('Templates bundle saved successfully.', 'success');
+    } catch (err) {
+      showToast(`Could not save templates bundle: ${fmtError(err)}`, 'error');
+    }
+  }
+
+  async function downloadNxScriptsBundle() {
+    try {
+      if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
+      const vehiclePart = byId('templates-vehicle-part')?.value?.trim() || '';
+      const result = await window.pywebview.api.export_nx_scripts_bundle(vehiclePart);
+      if (result?.status === 'cancelled') return;
+      if (result?.error) throw new Error(result.error);
+      showToast('NX scripts bundle saved successfully.', 'success');
+    } catch (err) {
+      showToast(`Could not save NX scripts bundle: ${fmtError(err)}`, 'error');
+    }
+  }
+
   function buildChemPayloadBase() {
     return {
       folder: byId('chem-folder')?.value?.trim() || '',
@@ -614,6 +639,8 @@
     window.runMechanicalBoxplots = runMechanicalBoxplots;
     window.runMechanicalLineGraphs = runMechanicalLineGraphs;
     window.openDocs = openDocs;
+    window.downloadTemplatesBundle = downloadTemplatesBundle;
+    window.downloadNxScriptsBundle = downloadNxScriptsBundle;
     window.runChemBoxplots = runChemBoxplots;
     window.runChemStatlines = runChemStatlines;
     window.runChemSummary = runChemSummary;
