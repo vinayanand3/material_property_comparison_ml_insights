@@ -614,6 +614,14 @@
       &nbsp;&nbsp;└── SP121B_TrialC.xlsx
     </div>
   </div>
+
+  <div class="callout callout-info mt-3">
+    <span class="callout-icon">🗂</span>
+    <div>
+      <strong>Need PowerPoint preparation details too?</strong>
+      Use this section for Mechanical and Chemistry Excel input files. For slide automation setup, see <strong>Copy CAD to Slides</strong> for PowerPoint table / CAD image rules and <strong>Copy Boxplots to Slides</strong> for PowerPoint table / chart-folder rules.
+    </div>
+  </div>
 </section>
 
 
@@ -744,14 +752,43 @@
         <div class="tab-num" style="background:var(--rose)">4</div>
         <h3>Copy CAD Images to Slides</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
-          Automatically inserts NX CAD images into your PowerPoint. The tool matches images to
-          slides by part number and inserts each view (ISO, Left-Hand, Right-Hand) into the
-          correct placeholder.
+          Automatically inserts NX CAD images into your PowerPoint. The tool reads the part
+          number table on each slide, matches that part to files in your images folder, and
+          inserts the views into the correct ISO / LH / RH placeholders.
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
           <li><span class="dot" style="background:var(--rose)"></span><div><strong>PowerPoint file</strong> - The presentation with named image placeholders (ISO / LH / RH)</div></li>
-          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> - The folder containing your NX CAD renders, named by part number</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Images folder</strong> - A single folder containing the CAD screenshots. The tool indexes files in that folder only, not nested subfolders</div></li>
+        </ul>
+        <div class="callout callout-info mt-2">
+          <span class="callout-icon">📋</span>
+          <div><strong>Required slide table</strong> Each slide must contain a table with a header that normalises to <code>Part Number</code>. The tool scans that column to decide which CAD images belong on the slide.</div>
+        </div>
+        <div class="callout callout-tip mt-2">
+          <span class="callout-icon">🧭</span>
+          <div><strong>Required placeholders</strong> Use placeholders named <code>ISO</code>, <code>LH</code>, and <code>RH</code>. For ISO, visible text such as <code>ISO View</code> also works. For LH and RH, use exact labels.</div>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Images folder rules</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Keep all screenshots in one folder</strong> - Supported file types are <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.bmp</code>, <code>.tif</code>, and <code>.tiff</code></div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Filenames must match part numbers</strong> - The matcher accepts exact part text and also underscore-safe variants where <code>/</code> or spaces become <code>_</code></div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>ISO files may end with ISO</strong> - Examples such as <code>745Z0_1_6RR0A_ISO.png</code>, <code>745Z0_1_6RR0A-ISO.png</code>, or <code>745Z0_1_6RR0A ISO.png</code> are recognised as ISO views</div></li>
+        </ul>
+        <div class="shell-block" style="margin-top:.85rem">
+          <div class="shell-head">Example CAD Images Folder</div>
+          <pre><code>cad_images\
+  74332 6RR0A.png
+  74333 6RR0A.png
+  74332_6RR0A_ISO.png
+  745Z0_1_6RR0A.png
+  745Z0_1_6RR0A_ISO.png</code></pre>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">How part numbers are interpreted</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Single part number</strong> - Example: <code>74366 6RR0A</code>. In the current GUI, single parts default to the <code>LH</code> placeholder unless an ISO-specific image is also available</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>Slash pair</strong> - Example: <code>74332/3 6RR0A</code>. The tool expands this to <code>74332 6RR0A</code> for <code>RH</code> and <code>74333 6RR0A</code> for <code>LH</code></div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong>ISO is handled separately</strong> - If an ISO placeholder exists and an ISO image is found, the tool can populate ISO in addition to LH / RH. LH and RH still require non-ISO image files</div></li>
         </ul>
       </div>
       <div>
@@ -759,9 +796,13 @@
         <ul class="output-list">
           <li>
             <div class="output-icon" style="background:#ffe4e6">🖼</div>
-            <div><strong>Updated PowerPoint file (*_updated.pptx)</strong><br/><span style="font-size:.84rem;color:var(--muted)">Each CAD image is placed in the matching slide placeholder. The original file is preserved and a new updated file is created</span></div>
+            <div><strong>&lt;your_presentation&gt;_inserted_cad.pptx</strong><br/><span style="font-size:.84rem;color:var(--muted)">A new PowerPoint file saved next to the original, with CAD images inserted into the matching ISO / LH / RH placeholders</span></div>
           </li>
         </ul>
+        <div class="callout callout-warn mt-2">
+          <span class="callout-icon">⚠️</span>
+          <div><strong>Most common causes of missing CAD images</strong> The slide has no <code>Part Number</code> table, the placeholder names are not <code>ISO</code> / <code>LH</code> / <code>RH</code>, or the image filenames in the folder do not match the part number text closely enough.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -772,17 +813,57 @@
         <div class="tab-num" style="background:var(--green)">5</div>
         <h3>Copy Boxplots to Slides</h3>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
-          After running the Mechanical or Chemistry analysis, you'll have a folder of chart images.
-          This tab inserts every chart into the correct slide placeholder automatically, with no
-          drag-and-drop needed.
+          This tab inserts the generated Mechanical summary images into your PowerPoint automatically.
+          It reads a table on each slide, resolves the grade / current / thickness folder, and then
+          inserts the matching Yield, Tensile, Elongation, and summary images.
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
           <li><span class="dot" style="background:var(--green)"></span><div><strong>PowerPoint file</strong> - Your presentation template with image placeholders already set up</div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Grades Folder (optional)</strong> - The root folder that contains the grade folders. If you leave it blank, the tool uses the folder that contains the PowerPoint file</div></li>
         </ul>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">💡</span>
-          <div><strong>Run Tabs 1 and 2 first</strong> so the chart images are already saved in your folder before running this tab.</div>
+          <div><strong>Run the Mechanical tab first</strong> so <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> already exist in the expected folders before running this step.</div>
+        </div>
+        <div class="callout callout-info mt-2">
+          <span class="callout-icon">📋</span>
+          <div><strong>Required slide table</strong> Each slide must contain a table with headers that normalise to <code>Applied NES Grade</code>, <code>Part Thickness (mm)</code>, and <code>Current</code>. A header such as <code>Current Process Path</code> also works for the Current column. The tool uses the first complete data row on that slide.</div>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Expected folder structure</h4>
+        <p style="font-size:.88rem;color:var(--muted);margin-bottom:.7rem">
+          The tool starts from the Grades Folder you provide. If that field is left blank, it starts from the same folder as the PowerPoint.
+        </p>
+        <div class="shell-block">
+          <div class="shell-head">Preferred Layout</div>
+          <pre><code>&lt;grades_root&gt;\
+  &lt;Applied NES Grade&gt;\
+    &lt;Applied NES Grade&gt;_&lt;Current&gt;\
+      &lt;ThicknessRange&gt;\
+        boxplot_YP_(MPa).png
+        boxplot_TS_(MPa).png
+        boxplot_El_%.png
+        summary_table.png</code></pre>
+        </div>
+        <div class="shell-block" style="margin-top:.7rem">
+          <div class="shell-head">Fallback Layout</div>
+          <pre><code>&lt;grades_root&gt;\
+  &lt;Applied NES Grade&gt;\
+    &lt;ThicknessRange&gt;\
+      boxplot_YP_(MPa).png
+      boxplot_TS_(MPa).png
+      boxplot_El_%.png
+      summary_table.png</code></pre>
+        </div>
+        <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">How folder matching works</h4>
+        <ul class="field-list">
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Grade folder</strong> - Must match the slide value from <code>Applied NES Grade</code></div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Current folder</strong> - Preferred format is <code>&lt;Grade&gt;_&lt;Current&gt;</code>. Spaces in <code>Current</code> are converted to hyphens before matching</div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Thickness folder</strong> - Can be a single value such as <code>2</code> or a range such as <code>1.8-2.2</code>. If the slide contains a single thickness number, the tool can choose the range folder that contains that value</div></li>
+        </ul>
+        <div class="callout callout-special mt-2">
+          <span class="callout-icon">🖼</span>
+          <div><strong>Required placeholder names</strong> Use placeholders named <code>Yield</code>, <code>Tensile</code>, <code>Elongation</code>, and <code>summary</code>. The tool can also match visible label text if the placeholder text itself says those names.</div>
         </div>
       </div>
       <div>
@@ -790,9 +871,13 @@
         <ul class="output-list">
           <li>
             <div class="output-icon" style="background:#dcfce7">📑</div>
-            <div><strong>Updated PowerPoint file (*_updated.pptx)</strong><br/><span style="font-size:.84rem;color:var(--muted)">All boxplots and summary table images inserted into the correct slide placeholders automatically</span></div>
+            <div><strong>&lt;your_presentation&gt;_inserted_boxplots.pptx</strong><br/><span style="font-size:.84rem;color:var(--muted)">A new PowerPoint file saved next to the original, with Yield / Tensile / Elongation / summary images inserted into each slide</span></div>
           </li>
         </ul>
+        <div class="callout callout-warn mt-2">
+          <span class="callout-icon">⚠️</span>
+          <div><strong>Most common causes of missing boxplots</strong> The grade / current / thickness folders do not match the slide table values, the image filenames are not exact, or the slide does not contain the expected placeholder names.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -997,8 +1082,20 @@
           <td>A summary of model accuracy: Mean Absolute Error, R² score, how many processes were in the training/test sets, and the date/time the analysis ran</td>
         </tr>
         <tr>
+          <td>*_inserted_cad.pptx</td>
+          <td>Copy CAD to Slides</td>
+          <td><span class="pill pill-pptx">PPTX</span></td>
+          <td>Your original presentation with ISO / LH / RH CAD screenshots inserted into the matching placeholders</td>
+        </tr>
+        <tr>
+          <td>*_inserted_boxplots.pptx</td>
+          <td>Copy Boxplots to Slides</td>
+          <td><span class="pill pill-pptx">PPTX</span></td>
+          <td>Your original presentation with mechanical boxplots and the summary table inserted into the matching placeholders</td>
+        </tr>
+        <tr>
           <td>*_updated.pptx</td>
-          <td>Tabs 4, 5, 6</td>
+          <td>Other slide automation flows</td>
           <td><span class="pill pill-pptx">PPTX</span></td>
           <td>Your original presentation with tables and/or images populated. The original is never changed; a new file is always created alongside it</td>
         </tr>
@@ -1088,7 +1185,7 @@
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
       <h3>PowerPoint placeholders not filled</h3>
-      <p>The placeholder names in your .pptx template must match the names the tool expects. Check that your template was set up with the correct naming conventions for ISO / LH / RH image placeholders.</p>
+      <p>The placeholder names in your .pptx template must match the names the tool expects. For CAD insertion, use ISO / LH / RH placeholders. For boxplots insertion, use Yield, Tensile, Elongation, and summary placeholders.</p>
     </div>
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
