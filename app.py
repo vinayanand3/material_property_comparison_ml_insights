@@ -11,7 +11,7 @@ PyInstaller build (Windows):
         --add-data "logic;logic" \
         --add-data "template.pptx;." \
         --add-data "model_parts_list.xlsx;." \
-        --add-data "parts_identifier.xlsx;." \
+        --add-data "parts.csv;." \
         --add-data "NX_CAD_related;NX_CAD_related" \
         --add-data "USER_GUIDE.html;." \
         --name "MaterialsEngineering"

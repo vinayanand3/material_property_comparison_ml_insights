@@ -790,7 +790,7 @@
           <span class="callout-icon">📦</span>
           <div>
             <strong>Use the NX Scripts Bundle to prepare your CAD screenshots</strong>
-            If you do not already have a standard NX screenshot workflow, open the <strong>Templates and Scripts</strong> section in the application and download the <strong>NX Scripts Bundle</strong>. That bundle contains <code>parts_identifier.xlsx</code>, <code>NX_screenshots_Component_level.py</code>, and <code>NX_screenshots_Vehicle_level.py</code>. Together, these files are intended to help you generate screenshot files that match the naming and placement logic used by this tab.
+            If you do not already have a standard NX screenshot workflow, open the <strong>Templates and Scripts</strong> section in the application and download the <strong>NX Scripts Bundle</strong>. That bundle contains <code>parts.csv</code>, <code>NX_screenshots_Component_level.py</code>, and <code>NX_screenshots_Vehicle_level.py</code>. Together, these files are intended to help you generate screenshot files that match the naming and placement logic used by this tab.
           </div>
         </div>
         <div class="callout callout-info mt-2">
@@ -803,8 +803,8 @@
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">What each download in the NX Scripts Bundle is for</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>parts_identifier.xlsx</code></strong> - A starter workbook for building or maintaining the part-identifier list you want to capture from NX. This is a guide file so users have a clear place to begin collecting the identifiers that will later drive screenshot generation.</div></li>
-          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>NX_screenshots_Component_level.py</code></strong> - A direct-use NX Python journal for taking component-level screenshots. Download it, place your identifier list beside it, and run it in NX when you want isolated component images.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>parts.csv</code></strong> - A starter CSV for building or maintaining the part-identifier list you want to capture from NX. It already uses the expected <code>Part Identifier</code> column header, so the NX journal can read it directly with minimal setup.</div></li>
+          <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>NX_screenshots_Component_level.py</code></strong> - A direct-use NX Python journal for taking component-level screenshots. Download it, place <code>parts.csv</code> beside it, and run it in NX when you want isolated component images.</div></li>
           <li><span class="dot" style="background:var(--rose)"></span><div><strong><code>NX_screenshots_Vehicle_level.py</code></strong> - A vehicle-context NX Python journal for cases where each captured part should be shown together with a constant reference vehicle-level assembly or subassembly.</div></li>
         </ul>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Vehicle-level script customization behavior</h4>
@@ -817,7 +817,7 @@
           <span class="callout-icon">🧩</span>
           <div>
             <strong>Why these files are bundled together</strong>
-            The intent is to give the user one complete starter package for the CAD-image workflow: an identifier workbook to prepare the capture list, a component-level NX journal for direct part screenshots, and a vehicle-level NX journal for context-aware screenshots. The user can then generate images, review or rename them if needed, and finally run <strong>Copy CAD to Slides</strong> to place them into PowerPoint.
+            The intent is to give the user one complete starter package for the CAD-image workflow: a ready-to-edit identifier CSV to prepare the capture list, a component-level NX journal for direct part screenshots, and a vehicle-level NX journal for context-aware screenshots. The user can then generate images, review or rename them if needed, and finally run <strong>Copy CAD to Slides</strong> to place them into PowerPoint.
           </div>
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Images folder rules</h4>
@@ -845,7 +845,7 @@
           <span class="callout-icon">🔁</span>
           <div>
             <strong>Recommended end-to-end CAD workflow</strong>
-            Download the NX Scripts Bundle, adapt <code>parts_identifier.xlsx</code> to your project list, run the appropriate NX journal to create screenshots, review the output filenames in your screenshots folder, make sure your slide placeholders and slide table follow the rules described here, and then run <strong>Copy CAD to Slides</strong>.
+            Download the NX Scripts Bundle, adapt <code>parts.csv</code> to your project list, run the appropriate NX journal to create screenshots, review the output filenames in your screenshots folder, make sure your slide placeholders and slide table follow the rules described here, and then run <strong>Copy CAD to Slides</strong>.
           </div>
         </div>
       </div>

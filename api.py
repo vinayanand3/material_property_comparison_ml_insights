@@ -184,7 +184,7 @@ class API:
         vehicle_text = self._customize_vehicle_script(vehicle_text, vehicle_part_identifier)
 
         files = [
-            ("parts_identifier.xlsx", self._read_resource_bytes("parts_identifier.xlsx")),
+            ("parts.csv", self._read_resource_bytes("parts.csv")),
             (
                 "NX_screenshots_Component_level.py",
                 self._read_resource_bytes("NX_CAD_related/NX_screenshots_Component_level.py"),
