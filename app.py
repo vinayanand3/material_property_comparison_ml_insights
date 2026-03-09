@@ -5,7 +5,7 @@ Run from the property_comparison/ directory:
     python app.py
 
 PyInstaller build (Windows):
-    pyinstaller --onefile --noconsole app.py \
+    python -m PyInstaller --onefile --noconsole app.py \
         --icon "assets/materials_engineering_icon.ico" \
         --add-data "web;web" \
         --add-data "logic;logic" \

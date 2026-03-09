@@ -80,25 +80,31 @@ python -m pip install --upgrade pip
 pip install -r logic\requirements.txt
 ```
 
-## 7. Install the required PyInstaller version
+## 7. Install the required PyInstaller tooling
 
-Use the exact version below:
+Use the exact PyInstaller version below, and reinstall the companion hooks package at the same time:
 
 ```powershell
-pip install pyinstaller==6.11.1
+pip install --force-reinstall pyinstaller==6.11.1 pyinstaller-hooks-contrib
 ```
+
+Why this matters:
+
+- PyInstaller’s own documentation says `pyinstaller` and `pyinstaller-hooks-contrib` should be kept approximately in sync
+- using the venv-installed module avoids accidentally picking up a different global PyInstaller executable
 
 ## 8. Verify key package versions
 
 ```powershell
 python --version
-pip show pyinstaller
+pip show pyinstaller pyinstaller-hooks-contrib
 ```
 
 Expected:
 
 - Python should report `3.13.12` if you are matching the build reference environment
 - PyInstaller should report `6.11.1`
+- `pyinstaller-hooks-contrib` should be present in the same virtual environment
 
 ## 9. Run the app once before packaging
 
@@ -133,7 +139,7 @@ If a file or folder is missing, Windows may show a message. That is fine.
 Run this exact PowerShell command from the project root:
 
 ```powershell
-pyinstaller --onefile --noconsole app.py `
+python -m PyInstaller --onefile --noconsole app.py `
   --icon "assets/materials_engineering_icon.ico" `
   --add-data "web;web" `
   --add-data "logic;logic" `
@@ -238,6 +244,41 @@ Check:
 - You built on Windows
 - WebView2 runtime is installed
 - `web\`, `logic\`, and `USER_GUIDE.html` were included in the PyInstaller command exactly as shown
+
+If the startup error mentions `pyi_rth_mplconfig` and `DLL load failed while importing _ctypes`:
+
+1. Confirm the venv itself can import the required modules before packaging:
+
+```powershell
+python -c "import ctypes, matplotlib; print('ctypes and matplotlib OK')"
+```
+
+2. Reinstall PyInstaller and its hooks package together in the same venv:
+
+```powershell
+pip uninstall -y pyinstaller pyinstaller-hooks-contrib
+pip install --force-reinstall pyinstaller==6.11.1 pyinstaller-hooks-contrib
+```
+
+3. Rebuild using the venv-qualified command:
+
+```powershell
+python -m PyInstaller --onefile --noconsole app.py `
+  --icon "assets/materials_engineering_icon.ico" `
+  --add-data "web;web" `
+  --add-data "logic;logic" `
+  --add-data "template.pptx;." `
+  --add-data "model_parts_list.xlsx;." `
+  --add-data "parts.csv;." `
+  --add-data "NX_CAD_related;NX_CAD_related" `
+  --add-data "USER_GUIDE.html;." `
+  --hidden-import "numpy._core._exceptions" `
+  --collect-submodules "numpy" `
+  --collect-submodules "pandas" `
+  --name "MaterialsEngineering"
+```
+
+4. If the rebuilt EXE still fails with `_ctypes`, treat it as a missing dependent DLL on that Windows/Python environment and repair or reinstall the official CPython installation before rebuilding.
 
 ### The app launches but looks broken
 

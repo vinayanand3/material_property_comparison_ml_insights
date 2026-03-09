@@ -238,7 +238,7 @@ Current PyInstaller command pattern:
 ### Windows
 
 ```bash
-pyinstaller --onefile --noconsole app.py ^
+python -m PyInstaller --onefile --noconsole app.py ^
   --icon "assets/materials_engineering_icon.ico" ^
   --add-data "web;web" ^
   --add-data "logic;logic" ^
@@ -252,7 +252,7 @@ pyinstaller --onefile --noconsole app.py ^
 ### macOS / Linux
 
 ```bash
-pyinstaller --onefile --noconsole app.py \
+python -m PyInstaller --onefile --noconsole app.py \
   --icon "assets/materials_engineering_icon.ico" \
   --add-data "web:web" \
   --add-data "logic:logic" \
@@ -285,6 +285,7 @@ What changed:
 - Windows 10/11 typically includes Edge WebView2 already
 - macOS pywebview uses WebKit
 - when packaging with PyInstaller, `web/`, `logic/`, and `USER_GUIDE.html` must be bundled
+- when packaging on Windows, keep `pyinstaller` and `pyinstaller-hooks-contrib` in sync inside the active virtual environment
 - the Windows executable icon is `assets/materials_engineering_icon.ico`
 
 ## Recommended starting points

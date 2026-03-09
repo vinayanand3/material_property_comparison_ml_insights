@@ -239,17 +239,32 @@ class Combo:
     thickness_raw: str
     current: str
 
+def resolve_current_column_index(col_map: Dict[str, int]) -> Optional[int]:
+    exact_current = col_map.get(normalize_header_text("Current"))
+    if exact_current is not None:
+        return exact_current
+
+    exact_current_path = col_map.get(normalize_header_text("Current Process Path"))
+    if exact_current_path is not None:
+        return exact_current_path
+
+    for header, idx in col_map.items():
+        if "current" in header:
+            return idx
+    return None
+
 def select_first_complete_row(tbl, col_map: Dict[str, int]) -> Optional[Combo]:
     rows = len(tbl.rows)
+    grade_idx = col_map.get(normalize_header_text("Applied NES Grade"))
+    thickness_idx = col_map.get(normalize_header_text("Part Thickness (mm)"))
+    current_idx = resolve_current_column_index(col_map)
     for r in range(1, rows):
         try:
-            g = (tbl.cell(r, col_map.get(normalize_header_text("Applied NES Grade"))).text or "").strip()
-            t = (tbl.cell(r, col_map.get(normalize_header_text("Part Thickness (mm)"))).text or "").strip()
-            # Handle Current header dynamically
-            current_idx = col_map.get(normalize_header_text("Current")) or col_map.get(normalize_header_text("Current Process Path"))
+            g = (tbl.cell(r, grade_idx).text or "").strip() if grade_idx is not None else ""
+            t = (tbl.cell(r, thickness_idx).text or "").strip() if thickness_idx is not None else ""
             c = (tbl.cell(r, current_idx).text or "").strip() if current_idx is not None else ""
-            if g and t and c:
-                return Combo(g, t, c)
+            if g and t:
+                return Combo(g, t, c or "Current_process")
         except Exception:
             continue
     return None

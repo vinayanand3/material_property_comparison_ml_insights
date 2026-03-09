@@ -36,10 +36,10 @@ py -3 -m venv .venv
 pip install -r logic\requirements.txt
 ```
 
-## 7. Install PyInstaller
+## 7. Install PyInstaller tooling
 
 ```bash
-pip install pyinstaller
+pip install --force-reinstall pyinstaller==6.11.1 pyinstaller-hooks-contrib
 ```
 
 ## 8. Confirm you are in the correct folder
@@ -77,7 +77,7 @@ Verify:
 Run this exact command:
 
 ```powershell
-pyinstaller --onefile --noconsole app.py `
+python -m PyInstaller --onefile --noconsole app.py `
   --icon "assets/materials_engineering_icon.ico" `
   --add-data "web;web" `
   --add-data "logic;logic" `
@@ -169,4 +169,5 @@ Common fixes:
 1. Delete `build\` and `dist\`, then rebuild.
 2. Make sure the virtual environment is activated.
 3. Make sure you are on `feature/pywebview-migration`.
-4. Make sure `pyinstaller` is installed inside the virtual environment.
+4. Make sure `pyinstaller` and `pyinstaller-hooks-contrib` are installed inside the virtual environment.
+5. If the EXE fails at startup with `pyi_rth_mplconfig` / `_ctypes`, run `python -c "import ctypes, matplotlib; print('ok')"` inside the venv before rebuilding.

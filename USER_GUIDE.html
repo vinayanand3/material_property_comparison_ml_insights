@@ -920,7 +920,7 @@
         </div>
         <div class="callout callout-info mt-2">
           <span class="callout-icon">📋</span>
-          <div><strong>Required slide table</strong> Each slide must contain a table with headers that normalise to <code>Applied NES Grade</code>, <code>Part Thickness (mm)</code>, and <code>Current</code>. A header such as <code>Current Process Path</code> also works for the Current column. The tool uses the first complete data row on that slide.</div>
+          <div><strong>Required slide table</strong> Each slide must contain a table with headers that normalise to <code>Applied NES Grade</code>, <code>Part Thickness (mm)</code>, and <code>Current</code>. A header such as <code>Current Process Path</code> also works for the Current column. The tool uses the first row with grade and thickness present on that slide, and if the Current cell is blank it falls back to <code>Current_process</code>.</div>
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Expected folder structure</h4>
         <p style="font-size:.88rem;color:var(--muted);margin-bottom:.7rem">
