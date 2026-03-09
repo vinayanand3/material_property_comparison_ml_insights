@@ -730,7 +730,7 @@
         <ul class="output-list">
           <li>
             <div class="output-icon" style="background:#dbeafe">📋</div>
-            <div><strong>process_ranking.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A table of all processes with their Quality Index (0–100) and rank; best process is Rank 1</span></div>
+            <div><strong>process_ranking.csv</strong><br/><span style="font-size:.84rem;color:var(--muted)">A table of all processes with their Quality Index and rank. When a caret baseline is present, that baseline is fixed at 100 and stronger trials can score above 100</span></div>
           </li>
           <li>
             <div class="output-icon" style="background:#dcfce7">📊</div>
@@ -742,7 +742,7 @@
           </li>
           <li>
             <div class="output-icon" style="background:#dcfce7">📈</div>
-            <div><strong>Line graph images</strong><br/><span style="font-size:.84rem;color:var(--muted)">Trend lines showing how the Min, Mean, and Max of each property vary across processes</span></div>
+            <div><strong>Line graph images</strong><br/><span style="font-size:.84rem;color:var(--muted)">Trend lines showing how the Min, Mean, and Max of each property vary across processes. These are generated when you click <strong>Generate Line Graphs</strong></span></div>
           </li>
         </ul>
         <div class="callout callout-tip mt-2">
@@ -767,7 +767,7 @@
         <ul class="field-list">
           <li><span class="dot" style="background:var(--teal)"></span><div><strong>Data folder</strong> - Same folder as the Mechanical tab (files can contain both mechanical and chemistry columns)</div></li>
           <li><span class="dot" style="background:var(--teal)"></span><div><strong>Reference values (optional)</strong> - Enter a target or limit for any element. A reference line will be drawn on that element's chart</div></li>
-          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Chart size (optional)</strong> - Width and height of the output PNG in inches. Defaults to 12 x 6</div></li>
+          <li><span class="dot" style="background:var(--teal)"></span><div><strong>Chart size (optional)</strong> - Width and height of the output PNG in inches. The current UI defaults to 5 x 5</div></li>
         </ul>
       </div>
       <div>
@@ -781,10 +781,14 @@
             <div class="output-icon" style="background:#dbeafe">📋</div>
             <div><strong>chemical_summary_table.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">Formatted image table with Min, median, max, and mean of each element for every process</span></div>
           </li>
+          <li>
+            <div class="output-icon" style="background:#dbeafe">📈</div>
+            <div><strong>statlines_*.png</strong><br/><span style="font-size:.84rem;color:var(--muted)">Min / median / max chemistry range plots, one per element, with optional reference lines when you provide them</span></div>
+          </li>
         </ul>
         <div class="callout callout-info mt-2">
           <span class="callout-icon">🔬</span>
-          <div><strong>Carbon Equivalent (Ceq)</strong> is computed automatically using the standard formula and appears as a seventh chart at no extra effort from you.</div>
+          <div><strong>Carbon Equivalent (Ceq)</strong> is computed automatically using the standard formula and appears in both the boxplot and stat-line workflows at no extra effort from you.</div>
         </div>
       </div>
     </div>
@@ -1044,12 +1048,13 @@
   <div class="label">Understanding Results</div>
   <h2>How is the Quality Index calculated?</h2>
   <p class="desc">
-    The Quality Index (0 to 100) is a single number that summarises how well a process performs against
-    your specifications. Here's what goes into it.
+    The Quality Index is a scaled version of the Process Score that summarises how well a process performs
+    against your specifications. When a caret-marked baseline file is present, that baseline is fixed at 100
+    and stronger trials can score above 100. Here's what goes into it.
   </p>
 
   <div class="score-box mb-3">
-    <div class="score-box-head">Quality Index = Process Score × 100 &nbsp;·&nbsp; Scale: 0 (worst) → 100 (best / baseline)</div>
+    <div class="score-box-head">Quality Index = Process Score × 100 &nbsp;·&nbsp; Baseline fixed at 100 when a caret file is present</div>
     <div class="score-row">
       <div class="score-label">① In-Spec Rate</div>
       <div class="score-desc">What fraction of test specimens fall within your specification limits (between min and max)?</div>
@@ -1103,7 +1108,7 @@
 <section id="outputs">
   <div class="label">Output Reference</div>
   <h2>All output files at a glance</h2>
-  <p class="desc">Every output is saved directly into the input folder you selected (or alongside the PowerPoint file). No files are ever overwritten; updated presentations are always saved as a new file.</p>
+  <p class="desc">Most outputs are saved directly into the input folder you selected, and PowerPoint outputs are saved alongside the source presentation using derived filenames such as <code>*_inserted_cad.pptx</code> or <code>*_updated.pptx</code>. If you rerun the same workflow in the same location, those generated files can be replaced.</p>
 
   <div class="tbl-wrap">
     <table>
@@ -1120,7 +1125,7 @@
           <td>process_ranking.csv</td>
           <td>Mechanical</td>
           <td><span class="pill pill-csv">CSV</span></td>
-          <td>Process name, Quality Index (0–100), and rank for every process; open in Excel for easy sorting</td>
+          <td>Process name, Quality Index, and rank for every process; when a caret baseline is present, the baseline is fixed at 100 and other processes are relative to it</td>
         </tr>
         <tr>
           <td>process_ranking_details.csv</td>
@@ -1153,7 +1158,7 @@
           <td>Side-by-side boxplots of Elongation for all processes</td>
         </tr>
         <tr>
-          <td>line_graph_*.png</td>
+          <td>linegraph_*.png</td>
           <td>Mechanical</td>
           <td><span class="pill pill-png">PNG</span></td>
           <td>Min / Mean / Max trend line charts per property, useful for spotting process drift</td>
@@ -1163,6 +1168,18 @@
           <td>Chemistry</td>
           <td><span class="pill pill-png">PNG</span></td>
           <td>One chart per chemical element showing how all processes compare, with seven charts in total including Carbon Equivalent</td>
+        </tr>
+        <tr>
+          <td>statlines_c.png<br/>statlines_si.png<br/>… (one per element + Ceq)</td>
+          <td>Chemistry</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>Per-element range plots showing min, median, and max by process, with optional reference values when entered in the UI</td>
+        </tr>
+        <tr>
+          <td>chemical_summary_table.png</td>
+          <td>Chemistry</td>
+          <td><span class="pill pill-png">PNG</span></td>
+          <td>A formatted image table showing the chemistry summary statistics for every process</td>
         </tr>
         <tr>
           <td>ml_predictions.csv</td>
@@ -1223,15 +1240,15 @@
     <div class="flow-steps">
       <div class="flow-step">📁 Prepare Excel files</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">📊 Tab 1: Mechanical</div>
+      <div class="flow-step">📊 Mechanical</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">🧪 Tab 2: Chemistry</div>
+      <div class="flow-step">🧪 Chemistry</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">🤖 Tab 3: ML Insights (Coming Soon)</div>
+      <div class="flow-step">🤖 ML Insights (optional preview)</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">📈 Tab 6: Charts → Slides</div>
+      <div class="flow-step">📈 Copy Boxplots to Slides</div>
       <span class="flow-arrow">→</span>
-      <div class="flow-step">📋 Tab 4: Rankings → Slides</div>
+      <div class="flow-step">📋 Excel to Slides (if you also need table-based PPT content)</div>
       <span class="flow-arrow">→</span>
       <div class="flow-step">✅ Done!</div>
     </div>
@@ -1242,16 +1259,16 @@
       <h3>Quick mechanical ranking only</h3>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Prepare your Excel files</h4><p>One file per process, all in one folder.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 1 - Mechanical Properties</h4><p>Enter thickness range and spec limits, then click Run.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Enter thickness range and spec limits, then click <strong>Generate Box Plots</strong>.</p></div></div>
         <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open process_ranking.csv</h4><p>Your processes are ranked with a Quality Index. Done.</p></div></div>
       </div>
     </div>
     <div>
       <h3>Auto-populate a PowerPoint</h3>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Tab 1 and Tab 2</h4><p>This generates all the chart images.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Tab 6 - Copy Boxplots</h4><p>Charts are inserted into your template slides.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Tab 4 - Excel to Slides</h4><p>The ranking table is added to your presentation. Open *_updated.pptx and you're done.</p></div></div>
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Generate the boxplots and summary image first. Enable <strong>Copy Boxplots export</strong> if you want the folder structure prepared automatically.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Copy Boxplots to Slides</h4><p>Point it at your PowerPoint and the grades root folder to insert the Mechanical visuals.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Excel to Slides if needed</h4><p>Use this separately when you also have an Excel table and a matching PowerPoint table template to populate.</p></div></div>
       </div>
     </div>
   </div>
@@ -1267,7 +1284,7 @@
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
       <h3>No data found / empty results</h3>
-      <p>Check your thickness filter. If the Min/Max range doesn't overlap with the thickness values in your files, all rows are filtered out. Try widening the range, or leave the fields blank to include everything.</p>
+      <p>Check your selected folder and your thickness filter. In the Mechanical and ML workflows, if the Min/Max range does not overlap with the thickness values in your files, all rows are filtered out. Widen the range or verify the input data.</p>
     </div>
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
@@ -1302,7 +1319,7 @@
     <div class="card">
       <div class="card-icon ci-amber">❓</div>
       <h3>I only have chemistry data, no mechanical</h3>
-      <p>That's fine. Go straight to Tab 2 (Chemistry Properties). The chemistry and mechanical analyses are completely independent. You don't need both to use either tab.</p>
+      <p>That's fine. Go straight to <strong>Chemistry Properties</strong>. The chemistry and mechanical analyses are independent, so you do not need both datasets to use the chemistry workflow.</p>
     </div>
   </div>
 
@@ -1328,7 +1345,7 @@
         <div class="card-icon ci-blue">🧰</div>
         <h3>Prerequisites</h3>
         <ul class="check-list mt-1">
-          <li>Python 3.10 or newer</li>
+          <li>Python 3 installed</li>
           <li>Build reference environment: Python 3.13.12 was used when this app was built, because the packaging workflow was restricted to <code>pyinstaller==6.11.1</code></li>
           <li>Git installed and available in your terminal</li>
           <li>Microsoft Edge WebView2 runtime on Windows (usually already installed on Windows 10/11)</li>
@@ -1354,7 +1371,11 @@
               <div class="step-body">
                 <h4>Activate it</h4>
                 <div class="shell-block">
-                  <div class="shell-head">Windows</div>
+                  <div class="shell-head">Windows PowerShell</div>
+                  <pre><code>.venv\Scripts\Activate.ps1</code></pre>
+                </div>
+                <div class="shell-block">
+                  <div class="shell-head">Windows Command Prompt</div>
                   <pre><code>.venv\Scripts\activate</code></pre>
                 </div>
                 <div class="shell-block">
@@ -1465,9 +1486,8 @@ ls</code></pre>
         <h3>Prerequisites</h3>
         <ul class="check-list mt-1">
           <li>Dev Setup completed successfully</li>
-          <li>PyInstaller 6.x installed into the same virtual environment</li>
+          <li>PyInstaller <code>6.11.1</code> installed into the same virtual environment</li>
           <li>Build on the same OS you plan to distribute to</li>
-          <li>At least 2 GB free disk space for build artifacts</li>
         </ul>
       </div>
 
@@ -1478,7 +1498,7 @@ ls</code></pre>
             <h4>Install PyInstaller inside the virtual environment</h4>
             <div class="shell-block">
               <div class="shell-head">Shell</div>
-              <pre><code>pip install "pyinstaller>=6,&lt;7"</code></pre>
+              <pre><code>pip install pyinstaller==6.11.1</code></pre>
             </div>
           </div>
         </div>
