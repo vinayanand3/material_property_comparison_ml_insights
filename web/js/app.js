@@ -294,7 +294,16 @@
       boxplot_width: parseNum(byId('mech-bw')?.value || '10', { required: true }),
       boxplot_height: parseNum(byId('mech-bh')?.value || '2.5', { required: true }),
       ascending: (byId('mech-sort')?.value || 'desc') === 'asc',
+      export_copy_boxplots: !!byId('mech-export-copyboxplots')?.checked,
+      export_grade: byId('mech-export-grade')?.value?.trim() || '',
+      export_current_process_path: byId('mech-export-current')?.value?.trim() || '',
     };
+  }
+
+  function syncMechanicalExportFields() {
+    const enabled = !!byId('mech-export-copyboxplots')?.checked;
+    const fields = byId('mech-copyboxplots-fields');
+    if (fields) fields.classList.toggle('hidden', !enabled);
   }
 
   async function runMechanicalBoxplots() {
@@ -302,6 +311,9 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const p = buildMechanicalPayload();
       if (!p.folder) throw new Error('Please select an input folder for mechanical analysis.');
+      if (p.export_copy_boxplots && (!p.export_grade || !p.export_current_process_path)) {
+        throw new Error('Please enter both Grade and Current Process Path for Copy Boxplots export.');
+      }
       setRunning('mechanical', true, 'Starting boxplot workflow...');
       setProgress('mechanical', 5);
       appendLog('mechanical', 'Dispatching mechanical boxplots task...', 'info');
@@ -598,8 +610,18 @@
         appendLog(tab, `${TAB_CONFIG[tab].toastName} completed successfully.`, 'ok');
         showToast(`${TAB_CONFIG[tab].toastName} completed.`, 'success');
       } else if (status === 'partial') {
+        const reason = String(data?.partial_reason || '').trim();
         appendLog(tab, `${TAB_CONFIG[tab].toastName} finished with issues.`, 'warn');
-        showToast(`${TAB_CONFIG[tab].toastName} finished with issues.`, 'warning');
+        if (reason) {
+          appendLog(tab, `Reason: ${reason}`, 'warn');
+        }
+        showToast(
+          reason
+            ? `${TAB_CONFIG[tab].toastName} finished with issues: ${reason}`
+            : `${TAB_CONFIG[tab].toastName} finished with issues.`,
+          'warning',
+          5000,
+        );
       } else {
         appendLog(tab, `${TAB_CONFIG[tab].toastName} failed.`, 'error');
         showToast(`${TAB_CONFIG[tab].toastName} failed.`, 'error');
@@ -629,6 +651,7 @@
       setStatus(tab, 'Ready');
     });
 
+    syncMechanicalExportFields();
     appendLog('excel', 'UI initialized. Select files and start the workflow.', 'info');
   }
 
@@ -656,6 +679,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     wireNavigation();
     wireConsoleResizers();
+    byId('mech-export-copyboxplots')?.addEventListener('change', syncMechanicalExportFields);
     exposeGlobals();
     initDefaults();
   });

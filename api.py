@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import sys
 import threading
 import zipfile
@@ -194,6 +195,54 @@ class API:
         output = self._write_zip_bundle(save_path, files)
         return {"status": "success", "output": output}
 
+    @staticmethod
+    def _thickness_range_label(thickness_min: float, thickness_max: float) -> str:
+        return f"{thickness_min:g}-{thickness_max:g}"
+
+    @staticmethod
+    def _validate_boxplots_export_value(label: str, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError(f"{label} is required for Copy Boxplots export.")
+        if re.search(r'[<>:"/\\|?*]', cleaned):
+            raise ValueError(
+                f"{label} contains characters that are not valid in folder names."
+            )
+        return cleaned
+
+    def _export_mechanical_copy_boxplots(self, p: dict, folder: str):
+        if not p.get("export_copy_boxplots"):
+            return None
+
+        grade = self._validate_boxplots_export_value("Grade", str(p.get("export_grade", "")))
+        current = self._validate_boxplots_export_value(
+            "Current Process Path",
+            str(p.get("export_current_process_path", "")),
+        )
+        current_dir = current.replace(" ", "-")
+        thickness_dir = self._thickness_range_label(
+            float(p["thickness_min"]),
+            float(p["thickness_max"]),
+        )
+
+        export_dir = Path(folder) / grade / f"{grade}_{current_dir}" / thickness_dir
+        export_dir.mkdir(parents=True, exist_ok=True)
+
+        required_files = [
+            "boxplot_YP_(MPa).png",
+            "boxplot_TS_(MPa).png",
+            "boxplot_El_%.png",
+            "summary_table.png",
+        ]
+
+        for filename in required_files:
+            src = Path(folder) / filename
+            if not src.exists():
+                raise FileNotFoundError(f"Required Mechanical output not found: {src}")
+            shutil.copy2(src, export_dir / filename)
+
+        return str(export_dir)
+
     # ── Excel → PPT ────────────────────────────────────────────────────────
 
     def run_excel_to_ppt(self, excel_path: str, pptx_path: str):
@@ -333,8 +382,30 @@ class API:
                         rows=disp.fillna("").astype(str).values.tolist(),
                     )
 
+                    export_status = "success"
+                    export_dir = None
+                    export_error_message = None
+                    if p.get("export_copy_boxplots"):
+                        try:
+                            export_dir = self._export_mechanical_copy_boxplots(p, folder)
+                            if export_dir:
+                                self._log("mechanical", f"Mirrored Copy Boxplots export: {export_dir}")
+                        except Exception as export_error:
+                            export_status = "partial"
+                            export_error_message = str(export_error)
+                            self._log("mechanical", f"[ERROR] Copy Boxplots export failed: {export_error_message}")
+
                     self._progress("mechanical", 100, "Complete!")
-                    self._emit("mechanical", "done", {"status": "success", "folder": folder})
+                    self._emit(
+                        "mechanical",
+                        "done",
+                        {
+                            "status": export_status,
+                            "folder": folder,
+                            "copy_boxplots_export": export_dir,
+                            "partial_reason": export_error_message,
+                        },
+                    )
 
                 except Exception as e:
                     self._progress("mechanical", 0, "Error")

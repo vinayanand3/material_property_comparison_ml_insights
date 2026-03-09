@@ -317,6 +317,10 @@ body::after {
   color: var(--slate-400);
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* grid helpers inside card-body */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 16px; }
@@ -486,6 +490,33 @@ body::after {
   color: var(--slate-500);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.toggle-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.toggle-line input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--blue-500);
+  flex-shrink: 0;
+}
+
+.toggle-copy {
+  color: var(--slate-700);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.toggle-note {
+  color: var(--slate-500);
+  font-size: 13px;
+  margin-top: 4px;
 }
 
 .templates-actions {
@@ -713,18 +744,6 @@ body::after {
   font-size: 14px;
   color: var(--slate-400);
   padding-top: 6px;
-}
-
-.watermark-link {
-  color: inherit;
-  text-decoration: none;
-  transition: color .14s ease, text-decoration-color .14s ease, text-shadow .14s ease;
-}
-
-.watermark-link:hover {
-  color: var(--blue-600);
-  text-decoration: underline;
-  text-shadow: 0 0 8px rgba(37,99,235,.22);
 }
 
 @keyframes pane-in {

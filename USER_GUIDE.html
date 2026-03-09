@@ -708,7 +708,12 @@
           <li><span class="dot" style="background:var(--blue)"></span><div><strong>Data folder</strong> - Click Browse and select the folder with your .xlsx files</div></li>
           <li><span class="dot" style="background:var(--blue)"></span><div><strong>Thickness Min / Max (mm)</strong> - Only rows within this thickness range are included in the analysis. Example: 0.6 to 0.8 mm</div></li>
           <li><span class="dot" style="background:var(--blue)"></span><div><strong>Spec limits for YP, TS, El</strong> - Enter the customer's minimum and/or maximum for each property. You can leave a bound blank for one-sided specs</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Copy Boxplots export (optional)</strong> - Enable this when you want the Mechanical tab to also mirror the four slide-ready images into a folder structure that the <strong>Copy Boxplots to Slides</strong> tab can read directly. When enabled, provide <code>Grade</code> and <code>Current Process Path</code>.</div></li>
         </ul>
+        <div class="callout callout-info mt-2">
+          <span class="callout-icon">🗂</span>
+          <div><strong>What the optional export does</strong> The Mechanical tab still saves its normal outputs into the selected folder exactly as before. In addition, if the export toggle is enabled, it copies <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> into a structured path under the same selected folder so the boxplot PowerPoint automation can find them later.</div>
+        </div>
       </div>
       <div>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you get:</h4>
@@ -730,6 +735,10 @@
             <div><strong>Line graph images</strong><br/><span style="font-size:.84rem;color:var(--muted)">Trend lines showing how the Min, Mean, and Max of each property vary across processes</span></div>
           </li>
         </ul>
+        <div class="callout callout-tip mt-2">
+          <span class="callout-icon">🔁</span>
+          <div><strong>Mirrored export path when the toggle is enabled</strong> The extra slide-ready files are copied to <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path&gt;/&lt;Thickness Range&gt;/</code>. This matches the folder contract used by the <strong>Copy Boxplots to Slides</strong> automation.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -882,7 +891,7 @@
         </ul>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">💡</span>
-          <div><strong>Run the Mechanical tab first</strong> so <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> already exist in the expected folders before running this step.</div>
+          <div><strong>Run the Mechanical tab first</strong> so <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> already exist in the expected folders before running this step. If you enabled the Mechanical tab's optional <strong>Copy Boxplots export</strong>, you can use that same selected Mechanical folder as the Grades Folder root here.</div>
         </div>
         <div class="callout callout-info mt-2">
           <span class="callout-icon">📋</span>
@@ -912,6 +921,27 @@
       boxplot_TS_(MPa).png
       boxplot_El_%.png
       summary_table.png</code></pre>
+        </div>
+        <div class="shell-block" style="margin-top:.7rem">
+          <div class="shell-head">Manual Example If Automatic Export Fails</div>
+          <pre><code>&lt;selected_mechanical_folder&gt;\
+  process_ranking.csv
+  process_ranking_details.csv
+  boxplot_YP_(MPa).png
+  boxplot_TS_(MPa).png
+  boxplot_El_%.png
+  summary_table.png
+  SP121B\
+    SP121B_Current-Process-Path\
+      0.6-0.8\
+        boxplot_YP_(MPa).png
+        boxplot_TS_(MPa).png
+        boxplot_El_%.png
+        summary_table.png</code></pre>
+        </div>
+        <div class="callout callout-warn mt-2">
+          <span class="callout-icon">🛠</span>
+          <div><strong>Manual recovery if the mirrored export fails</strong> Create the <code>&lt;Grade&gt;</code> folder, then the <code>&lt;Grade&gt;_&lt;Current Process Path&gt;</code> folder, then the thickness-range folder such as <code>0.6-0.8</code>. After that, copy the four slide-ready Mechanical files from the selected Mechanical folder into that final thickness folder yourself.</div>
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">How folder matching works</h4>
         <ul class="field-list">
