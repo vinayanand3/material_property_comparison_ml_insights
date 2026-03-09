@@ -29,10 +29,16 @@ project/
 ├─ parts.csv                     # input list for NX scripts
 ├─ NX screenshots/               # output folder (auto-created)
 │  ├─ <images>.png
+├─ NX screenshots structured/    # optional mirrored export for future automation
+│  └─ <source-row-key>/
+│     ├─ ISO.png
+│     ├─ LH.png
+│     ├─ RH.png
+│     └─ manifest.json
 └─ <your-presentation>.pptx
 ```
 
-Both NX screenshot scripts write images to `NX screenshots/` by default. You can optionally redirect output beside the Work Part by toggling a flag (see Advanced Controls).
+Both NX screenshot scripts write images to `NX screenshots/` by default. They also mirror successful captures into `NX screenshots structured/` for future structured PowerPoint automation. You can optionally redirect both output folders beside the Work Part by toggling a flag (see Advanced Controls).
 
 ---
 
@@ -51,8 +57,16 @@ Both NX screenshot scripts write images to `NX screenshots/` by default. You can
 
 **Outputs you should see:**
 - `NX screenshots/<safe_name>.png` (unique-suffixed if a name already exists)
+- `NX screenshots structured/<source-row-key>/ISO.png|LH.png|RH.png` (mirrored structured export when a slot is available)
+- `NX screenshots structured/<source-row-key>/manifest.json` (records which slot file came from which part identifier and capture method)
 - `nx_screenshot_summary.csv` (status, capture method, output PNG per row)
 - Optional log at `C:\Temp\nx_screenshots.log`
+
+### Structured export meaning
+- The structured folder is based on the original `Part Identifier` row from `parts.csv`, sanitized into a folder-safe key.
+- `ISO.png` is used for combined or isometric context captures.
+- `LH.png` and `RH.png` are used for left-hand and right-hand slot mapping when a shorthand row expands into two identifiers.
+- If a slot is not produced for a row, that file is simply absent and the `manifest.json` shows what was created.
 
 ---
 
@@ -83,6 +97,7 @@ python "adding CAD images to presentation.py" \
 ## 6) Advanced Controls (edit constants at the top of the NX scripts)
 
 - **USE_WORK_PART_DIR**: `False` → write to the script folder; `True` → write beside the Work Part (`…/NX screenshots`).
+- **STRUCTURED_EXPORT_ENABLED**: `True` → also mirror successful captures into `…/NX screenshots structured`.
 - **ALWAYS_SHOW_IDENTIFIER / ALWAYS_SHOW_INCLUDE_SUBTREE**: Select and include a reference component (vehicle-level script enables this by default; component-level leaves it blank).
 - **ORIENT_TO_ISO**, **FORCE_SHADED_WITH_EDGES**: Control view and display style.
 - **IMG_WIDTH, IMG_HEIGHT**: Set image resolution.
@@ -107,4 +122,3 @@ python "adding CAD images to presentation.py" \
 ## 9) License / Notes
 
 These journals depend on Siemens NX APIs (`NXOpen`) at runtime.
-

@@ -12,6 +12,8 @@
 
 import os
 import csv
+import json
+import shutil
 import time
 import traceback
 import re
@@ -26,6 +28,8 @@ CSV_PATH = CWD / "parts.csv"
 
 # Default: write beside the journal file (original behavior)
 OUTPUT_DIR = CWD / "NX screenshots"
+STRUCTURED_OUTPUT_DIR = CWD / "NX screenshots structured"
+STRUCTURED_EXPORT_ENABLED = True
 
 # Optional: write beside the Work Part instead (recommended to avoid __file__ surprises)
 USE_WORK_PART_DIR = False  # set True to write where the .prt resides
@@ -161,6 +165,53 @@ def unique_path(path: Path) -> Path:
         if not p.exists():
             return p
         k += 1
+
+def row_key_for_structured(row: str) -> str:
+    return safe_filename(row)
+
+def slot_name_for_expanded(expanded: list[str], idx: int, default_single_target: str = "LH") -> str:
+    if len(expanded) == 2 and expanded[0] != expanded[1]:
+        return "RH" if idx == 0 else "LH"
+    return default_single_target
+
+def _load_manifest(manifest_path: Path) -> dict:
+    if not manifest_path.exists():
+        return {"slots": {}}
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            data.setdefault("slots", {})
+            return data
+    except Exception:
+        pass
+    return {"slots": {}}
+
+def mirror_structured_capture(base_dir: Path, source_row: str, slot: str, src_png: Path,
+                              capture_method: str, part_identifier: str):
+    if not STRUCTURED_EXPORT_ENABLED or not src_png or not src_png.exists():
+        return
+    try:
+        row_dir = base_dir / row_key_for_structured(source_row)
+        row_dir.mkdir(parents=True, exist_ok=True)
+        dest = row_dir / f"{slot}{src_png.suffix.lower()}"
+        shutil.copy2(src_png, dest)
+
+        manifest_path = row_dir / "manifest.json"
+        manifest = _load_manifest(manifest_path)
+        manifest["source_row"] = source_row
+        manifest["row_key"] = row_dir.name
+        manifest["updated_at"] = datetime.now().isoformat(timespec="seconds")
+        manifest["slots"][slot] = {
+            "file": dest.name,
+            "part_identifier": part_identifier,
+            "capture_method": capture_method,
+        }
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=2)
+        log(f"Mirrored structured export: {dest}")
+    except Exception as e:
+        log(f"WARNING: Structured export mirror failed for slot {slot}: {e}")
 
 def collect_all_components(root):
     stack = [root]
@@ -648,17 +699,24 @@ def main():
 
         # Optionally redirect OUTPUT_DIR beside the Work Part
         global OUTPUT_DIR
+        global STRUCTURED_OUTPUT_DIR
         if USE_WORK_PART_DIR:
             try:
                 part_dir = Path(wp.FullPath).parent if getattr(wp, "FullPath", "") else Path.cwd()
             except Exception:
                 part_dir = Path.cwd()
             OUTPUT_DIR = part_dir / "NX screenshots"
+            STRUCTURED_OUTPUT_DIR = part_dir / "NX screenshots structured"
 
         ok, err = ensure_dir(OUTPUT_DIR)
         if not ok:
             log(f"ERROR: Cannot write to OUTPUT_DIR '{OUTPUT_DIR}': {err}"); return
         log(f"Output directory: {OUTPUT_DIR.resolve()}")
+        if STRUCTURED_EXPORT_ENABLED:
+            ok, err = ensure_dir(STRUCTURED_OUTPUT_DIR)
+            if not ok:
+                log(f"ERROR: Cannot write to STRUCTURED_OUTPUT_DIR '{STRUCTURED_OUTPUT_DIR}': {err}"); return
+            log(f"Structured output directory: {STRUCTURED_OUTPUT_DIR.resolve()}")
 
         # One-time UF env test (optional)
         if WRITE_ENV_TEST_ON_START:
@@ -770,12 +828,15 @@ def main():
                         out_file = str(out_png)
                         if ok:
                             status = "OK"; ok_cnt += 1
+                            mirror_structured_capture(
+                                STRUCTURED_OUTPUT_DIR, row, "ISO", out_png, capture_method, row
+                            )
                         else:
                             status = "CAPTURE_FAIL"; error_msg = err or "capture failed"; fail_cnt += 1
                             log(f" !! Combined capture failed for '{row}': {error_msg}")
                     else:
                         # One/both not found -> fall back to individual captures
-                        for pn in expanded:
+                        for idx, pn in enumerate(expanded):
                             pn_norm = norm(pn)
                             target = find_component_by_identifier(comps, pn)
                             mname = ""; ofile = ""; cmethod = "None"; st = "NOT_FOUND"; emsg = ""
@@ -796,6 +857,14 @@ def main():
                                 ofile = str(out_png)
                                 if ok:
                                     st = "OK"; ok_cnt += 1
+                                    mirror_structured_capture(
+                                        STRUCTURED_OUTPUT_DIR,
+                                        row,
+                                        slot_name_for_expanded(expanded, idx),
+                                        out_png,
+                                        cmethod,
+                                        pn,
+                                    )
                                 else:
                                     st = "CAPTURE_FAIL"; emsg = err or "capture failed"; fail_cnt += 1
                                     log(f" !! Capture failed for '{pn}': {emsg}")
@@ -830,7 +899,7 @@ def main():
                 continue
 
             # No reference OR not a two-part shorthand -> process individually (original behavior)
-            for pn in expanded:
+            for idx, pn in enumerate(expanded):
                 pn_norm = norm(pn)
                 target = None
                 error_msg = ""
@@ -857,6 +926,14 @@ def main():
                         out_file = str(out_png)
                         if ok:
                             status = "OK"; ok_cnt += 1
+                            mirror_structured_capture(
+                                STRUCTURED_OUTPUT_DIR,
+                                row,
+                                slot_name_for_expanded(expanded, idx),
+                                out_png,
+                                capture_method,
+                                pn,
+                            )
                         else:
                             status = "CAPTURE_FAIL"; error_msg = err or "capture failed"; fail_cnt += 1
                             log(f" !! Capture failed for '{pn}': {error_msg}")
