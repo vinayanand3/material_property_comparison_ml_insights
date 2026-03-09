@@ -27,12 +27,15 @@ UPDATED BEHAVIOR:
 - If an LH/RH match ends up being an ISO file, attempt a non-ISO underscore variant; if absent, mark unmatched.
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+import json
 import re
 import sys
 import logging
 import argparse
 import unicodedata
+from typing import Dict, Optional
 from pptx import Presentation
 from pptx.enum.shapes import PP_PLACEHOLDER
 from PIL import Image
@@ -133,6 +136,112 @@ def build_image_index(img_dir: Path):
             count += 1
     logger.info("Indexed %d image(s) from: %s", count, img_dir)
     return index, norm_index
+
+
+@dataclass
+class StructuredRowRecord:
+    row_key: str
+    source_row: str
+    folder: Path
+    slots: Dict[str, Path]
+
+
+def safe_filename(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._\-]+", "_", (name or "").strip()).strip("_") or "untitled"
+
+
+def _structured_roots(img_dir: Path) -> list[Path]:
+    roots = []
+    seen = set()
+    for candidate in [img_dir, img_dir.parent / "NX screenshots structured"]:
+        if candidate.exists() and candidate.is_dir():
+            key = str(candidate.resolve())
+            if key not in seen:
+                roots.append(candidate)
+                seen.add(key)
+    return roots
+
+
+def _load_manifest(manifest_path: Path) -> dict:
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _slot_file_from_dir(row_dir: Path, slot: str) -> Optional[Path]:
+    for ext in sorted(IMAGE_EXTS):
+        candidate = row_dir / f"{slot}{ext}"
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def build_structured_index(img_dir: Path):
+    by_row_key: Dict[str, StructuredRowRecord] = {}
+    by_source_row: Dict[str, StructuredRowRecord] = {}
+    indexed_rows = 0
+
+    for root in _structured_roots(img_dir):
+        for row_dir in root.iterdir():
+            if not row_dir.is_dir():
+                continue
+
+            manifest_path = row_dir / "manifest.json"
+            manifest = _load_manifest(manifest_path) if manifest_path.exists() else {}
+            source_row = " ".join(str(manifest.get("source_row", "")).split())
+            slots: Dict[str, Path] = {}
+
+            manifest_slots = manifest.get("slots", {}) if isinstance(manifest.get("slots"), dict) else {}
+            for slot in ["ISO", "LH", "RH"]:
+                entry = manifest_slots.get(slot)
+                entry_file = entry.get("file") if isinstance(entry, dict) else None
+                candidate = (row_dir / entry_file) if entry_file else None
+                if candidate and candidate.exists():
+                    slots[slot] = candidate
+                    continue
+                fallback = _slot_file_from_dir(row_dir, slot)
+                if fallback:
+                    slots[slot] = fallback
+
+            if not slots and not manifest_path.exists():
+                continue
+
+            record = StructuredRowRecord(
+                row_key=row_dir.name,
+                source_row=source_row,
+                folder=row_dir,
+                slots=slots,
+            )
+            by_row_key.setdefault(record.row_key, record)
+            if source_row:
+                by_source_row.setdefault(normalize_key(source_row), record)
+            indexed_rows += 1
+
+    if indexed_rows:
+        logger.info("Indexed %d structured CAD row folder(s)", indexed_rows)
+    else:
+        logger.info("No structured CAD row folders found near: %s", img_dir)
+
+    return by_row_key, by_source_row
+
+
+def resolve_structured_row(raw_text: str, by_row_key, by_source_row):
+    normalized = " ".join((raw_text or "").split())
+    if not normalized:
+        return None, None
+
+    row_key = safe_filename(normalized)
+    if row_key in by_row_key:
+        return by_row_key[row_key], f"row-key:{row_key}"
+
+    source_key = normalize_key(normalized)
+    if source_key in by_source_row:
+        return by_source_row[source_key], f"source-row:{normalized}"
+
+    return None, None
 
 
 def placeholder_is_empty(ph):
@@ -474,6 +583,7 @@ def process_presentation(
         return 1
 
     img_index_raw, img_index_norm = build_image_index(img_dir)
+    structured_by_row_key, structured_by_source_row = build_structured_index(img_dir)
     if not img_index_raw and not img_index_norm:
         logger.warning("No images indexed in: %s (extensions: %s)", img_dir, sorted(IMAGE_EXTS))
 
@@ -523,11 +633,29 @@ def process_presentation(
             if not s:
                 continue
 
+            structured_targets = set()
+            structured_record, structured_how = resolve_structured_row(
+                s,
+                structured_by_row_key,
+                structured_by_source_row,
+            )
+            if structured_record:
+                logger.info(
+                    "  Structured CAD row match via %s -> %s",
+                    structured_how,
+                    structured_record.folder,
+                )
+                for target, img_path in structured_record.slots.items():
+                    if target not in ph_by_name:
+                        continue
+                    planned.append((target, img_path, s, f"structured:{structured_how}"))
+                    structured_targets.add(target)
+
             # Composite ISO try for slash-pairs
             tokens = s.split()
             left = tokens[0]
             suffix_clean = " ".join(tokens[1:]).strip()
-            if "/" in left and "ISO" in ph_by_name:
+            if "/" in left and "ISO" in ph_by_name and "ISO" not in structured_targets:
                 pre, post = left.split("/", 1)
                 pre, post = pre.strip(), post.strip()
                 if pre and post and suffix_clean:
@@ -542,6 +670,13 @@ def process_presentation(
             parts_targets = parse_part_cell_text(s, default_single_target=default_single_target)
 
             for pn, target in parts_targets:
+                if target in structured_targets:
+                    logger.debug(
+                        "  Structured slot already planned for target '%s'; part '%s' skipped",
+                        target,
+                        pn,
+                    )
+                    continue
                 if target not in ph_by_name:
                     logger.debug("  Target '%s' unavailable or already filled; part '%s' skipped", target, pn)
                     continue
