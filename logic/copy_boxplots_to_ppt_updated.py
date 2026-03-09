@@ -8,8 +8,9 @@ and navigating a folder hierarchy derived from three columns:
  - Current
 
 Folder layouts supported (relative to the PPTX folder by default):
-A) <materials_root>/<Grade>/<Grade>_<Current>/<ThicknessRange>/
-B) <materials_root>/<Grade>/<ThicknessRange>/ (fallback)
+A) <materials_root>/<Grade>_root_folder/<Grade>/<Grade>_<Current>/<ThicknessRange>/
+B) <materials_root>/<Grade>/<Grade>_<Current>/<ThicknessRange>/
+C) <materials_root>/<Grade>/<ThicknessRange>/ (fallback)
 
 In each thickness folder we expect image files named exactly:
  - boxplot_YP_(MPa).png  -> goes to placeholder named 'Yield'
@@ -254,12 +255,27 @@ def select_first_complete_row(tbl, col_map: Dict[str, int]) -> Optional[Combo]:
     return None
 
 def choose_base_dir(root: Path, grade: str, current: str) -> Path:
-    mat_dir = root / grade
-    curr_dir_named = mat_dir / f"{grade}_{current}"
-    if curr_dir_named.exists():
-        return curr_dir_named
-    logger.info(" Folder %s not found; falling back to %s", curr_dir_named, mat_dir)
-    return mat_dir
+    root_wrapper = root / f"{grade}_root_folder"
+    wrapped_grade_dir = root_wrapper / grade
+    direct_grade_dir = root / grade
+    candidate_grade_dirs = [wrapped_grade_dir, direct_grade_dir]
+
+    for grade_dir in candidate_grade_dirs:
+        curr_dir_named = grade_dir / f"{grade}_{current}"
+        if curr_dir_named.exists():
+            return curr_dir_named
+
+    for grade_dir in candidate_grade_dirs:
+        if grade_dir.exists():
+            logger.info(" Folder %s not found; falling back to %s", grade_dir / f"{grade}_{current}", grade_dir)
+            return grade_dir
+
+    logger.info(
+        " Grade folder not found in either %s or %s; defaulting to wrapped path",
+        wrapped_grade_dir,
+        direct_grade_dir,
+    )
+    return wrapped_grade_dir
 
 # ------------------------------ Updated Logic --------------------------------
 def find_thickness_folder(thickness_value: str, base_dir: Path) -> Optional[Path]:

@@ -185,14 +185,17 @@
       <div class="pane-body">
         <!-- Folder -->
         <div class="card">
-          <div class="card-title">Input Folder</div>
+          <div class="card-title">Mechanical Input / Grades Root Parent</div>
           <div class="card-body">
             <div class="file-row">
               <div class="field" style="flex:1">
-                <label>Folder containing Excel files</label>
+                <label>Folder containing Excel files and grade root folders</label>
                 <input type="text" id="mech-folder" readonly placeholder="Select folder with .xlsx process data…">
               </div>
               <button class="btn btn-browse" onclick="browseFolder('mech-folder')">Browse</button>
+            </div>
+            <div class="templates-note mt-2">
+              Select the Mechanical Excel folder here. The app will create the structured output under <code>&lt;selected folder&gt;/&lt;Grade&gt;_root_folder/</code>, and that same grade root folder is what you can select later in <strong>Copy Boxplots to Slides</strong>.
             </div>
           </div>
         </div>
@@ -273,29 +276,34 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Copy Boxplots Export  (optional)</div>
+          <div class="card-title">Output Structure</div>
           <div class="card-body">
-            <label class="toggle-line" for="mech-export-copyboxplots">
-              <input type="checkbox" id="mech-export-copyboxplots">
-              <div class="toggle-copy">
-                <strong>Also export slide-ready Mechanical images in Copy Boxplots folder structure</strong>
-                <div class="toggle-note">Keeps the current Mechanical outputs unchanged, then mirrors <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> into a structured folder tree under the selected Mechanical folder.</div>
-              </div>
-            </label>
+            <div class="toggle-copy">
+              <strong>Mechanical outputs are written into the structured Copy Boxplots folder path by default</strong>
+              <div class="toggle-note">The structured folder is now the primary output location for ranking CSVs, boxplots, summary tables, and line graphs. If <code>Current Process Path</code> is left blank, the folder uses <code>Current_process</code>.</div>
+            </div>
 
-            <div class="grid-2 hidden mt-2" id="mech-copyboxplots-fields">
+            <div class="grid-2 mt-2" id="mech-copyboxplots-fields">
               <div class="field">
                 <label>Grade</label>
                 <input type="text" id="mech-export-grade" placeholder="Example: SP121B">
               </div>
               <div class="field">
-                <label>Current Process Path</label>
-                <input type="text" id="mech-export-current" placeholder="Example: Current Route A">
+                <label>Current Process Path  <span class="field-hint">(optional)</span></label>
+                <input type="text" id="mech-export-current" placeholder="Defaults to Current_process if blank">
               </div>
             </div>
 
+            <label class="toggle-line mt-2" for="mech-flat-compatibility">
+              <input type="checkbox" id="mech-flat-compatibility">
+              <div class="toggle-copy">
+                <strong>Flat output compatibility  (optional)</strong>
+                <div class="toggle-note">Also copy the generated Mechanical artifacts back into the selected parent folder using the older flat layout for compatibility with legacy workflows.</div>
+              </div>
+            </label>
+
             <div class="templates-note mt-2">
-              Mirrored export path: <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path&gt;/&lt;Thickness Range&gt;/</code>
+              Structured output path: <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;_root_folder/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;/&lt;Thickness Range&gt;/</code>
             </div>
           </div>
         </div>
@@ -503,10 +511,13 @@
             </div>
             <div class="file-row">
               <div class="field" style="flex:1">
-                <label>Grades / Materials Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
-                <input type="text" id="bp-gradesdir" readonly placeholder="Select grades root folder (optional)…">
+                <label>Grade Root Folder or Parent Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
+                <input type="text" id="bp-gradesdir" readonly placeholder="Select &lt;Grade&gt;_root_folder or its parent (optional)…">
               </div>
               <button class="btn btn-browse" onclick="browseFolder('bp-gradesdir')">Browse</button>
+            </div>
+            <div class="templates-note">
+              Use the same folder family created by the Mechanical tab. You can select either the specific <code>&lt;Grade&gt;_root_folder</code> or the parent folder that contains one or more grade root folders.
             </div>
           </div>
         </div>

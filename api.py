@@ -200,48 +200,53 @@ class API:
         return f"{thickness_min:g}-{thickness_max:g}"
 
     @staticmethod
-    def _validate_boxplots_export_value(label: str, value: str) -> str:
+    def _validate_folder_segment(label: str, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError(f"{label} is required for Copy Boxplots export.")
+            raise ValueError(f"{label} is required for the structured Mechanical output path.")
         if re.search(r'[<>:"/\\|?*]', cleaned):
             raise ValueError(
                 f"{label} contains characters that are not valid in folder names."
             )
         return cleaned
 
-    def _export_mechanical_copy_boxplots(self, p: dict, folder: str):
-        if not p.get("export_copy_boxplots"):
-            return None
-
-        grade = self._validate_boxplots_export_value("Grade", str(p.get("export_grade", "")))
-        current = self._validate_boxplots_export_value(
-            "Current Process Path",
-            str(p.get("export_current_process_path", "")),
-        )
+    def _mechanical_output_dir(self, p: dict, folder: str) -> Path:
+        grade = self._validate_folder_segment("Grade", str(p.get("output_grade", "")))
+        current_raw = str(p.get("output_current_process_path", "")).strip() or "Current_process"
+        current = self._validate_folder_segment("Current Process Path", current_raw)
         current_dir = current.replace(" ", "-")
         thickness_dir = self._thickness_range_label(
             float(p["thickness_min"]),
             float(p["thickness_max"]),
         )
+        return Path(folder) / f"{grade}_root_folder" / grade / f"{grade}_{current_dir}" / thickness_dir
 
-        export_dir = Path(folder) / grade / f"{grade}_{current_dir}" / thickness_dir
-        export_dir.mkdir(parents=True, exist_ok=True)
+    @staticmethod
+    def _copy_files_to_flat_output(root_folder: str, source_dir: Path, filenames: list[str]) -> None:
+        root = Path(root_folder)
+        for filename in filenames:
+            src = source_dir / filename
+            if not src.exists():
+                raise FileNotFoundError(f"Expected Mechanical output not found for flat compatibility: {src}")
+            shutil.copy2(src, root / filename)
 
-        required_files = [
+    @staticmethod
+    def _expected_mechanical_boxplot_outputs() -> list[str]:
+        return [
+            "process_ranking.csv",
+            "process_ranking_details.csv",
             "boxplot_YP_(MPa).png",
             "boxplot_TS_(MPa).png",
             "boxplot_El_%.png",
             "summary_table.png",
         ]
 
-        for filename in required_files:
-            src = Path(folder) / filename
-            if not src.exists():
-                raise FileNotFoundError(f"Required Mechanical output not found: {src}")
-            shutil.copy2(src, export_dir / filename)
-
-        return str(export_dir)
+    @staticmethod
+    def _linegraph_output_filenames(reference_values: dict) -> list[str]:
+        return [
+            f"linegraph_{prop.replace(' ', '_')}_minmeanmax.png"
+            for prop in reference_values.keys()
+        ]
 
     # ── Excel → PPT ────────────────────────────────────────────────────────
 
@@ -285,6 +290,8 @@ class API:
                     bh        = float(p.get("boxplot_height", 2.5))
                     ascending = bool(p.get("ascending", False))
                     opt       = self._opt
+                    output_dir = self._mechanical_output_dir(p, folder)
+                    output_dir.mkdir(parents=True, exist_ok=True)
 
                     ref = {
                         "YP (MPa)": {"min": opt(p.get("yp_min")), "max": opt(p.get("yp_max")),
@@ -327,10 +334,11 @@ class API:
                     rank_df = mechanical_properties.attach_quality_index(rank_df)
 
                     self._progress("mechanical", 40, "Saving ranking CSVs…")
-                    rank_df.to_csv(os.path.join(folder, "process_ranking.csv"), index=False)
-                    detail_df.to_csv(os.path.join(folder, "process_ranking_details.csv"), index=False)
-                    self._log("mechanical", "Saved process_ranking.csv")
-                    self._log("mechanical", "Saved process_ranking_details.csv")
+                    rank_df.to_csv(output_dir / "process_ranking.csv", index=False)
+                    detail_df.to_csv(output_dir / "process_ranking_details.csv", index=False)
+                    self._log("mechanical", f"Structured Mechanical output: {output_dir}")
+                    self._log("mechanical", f"Saved {output_dir / 'process_ranking.csv'}")
+                    self._log("mechanical", f"Saved {output_dir / 'process_ranking_details.csv'}")
 
                     order = rank_df["Process Path"].tolist()
                     props = list(ref.keys())
@@ -342,7 +350,7 @@ class API:
                             dataframes=dataframes,
                             reference_values={prop: ref[prop]},
                             thickness_min=t_min, thickness_max=t_max,
-                            output_folder=folder, boxplot_size=(bw, bh),
+                            output_folder=str(output_dir), boxplot_size=(bw, bh),
                             process_path_order=order,
                         )
                         self._progress("mechanical",
@@ -360,7 +368,7 @@ class API:
                     )
                     summary_df = summary_df.sort_values("Process Path").reset_index(drop=True)
                     mechanical_properties.save_summary_as_image(
-                        summary_df, "summary_table.png", output_folder=folder
+                        summary_df, "summary_table.png", output_folder=str(output_dir)
                     )
 
                     # Print score table to log
@@ -383,17 +391,19 @@ class API:
                     )
 
                     export_status = "success"
-                    export_dir = None
                     export_error_message = None
-                    if p.get("export_copy_boxplots"):
+                    if p.get("flat_output_compatibility"):
                         try:
-                            export_dir = self._export_mechanical_copy_boxplots(p, folder)
-                            if export_dir:
-                                self._log("mechanical", f"Mirrored Copy Boxplots export: {export_dir}")
+                            self._copy_files_to_flat_output(
+                                folder,
+                                output_dir,
+                                self._expected_mechanical_boxplot_outputs(),
+                            )
+                            self._log("mechanical", f"Flat output compatibility copied to: {folder}")
                         except Exception as export_error:
                             export_status = "partial"
                             export_error_message = str(export_error)
-                            self._log("mechanical", f"[ERROR] Copy Boxplots export failed: {export_error_message}")
+                            self._log("mechanical", f"[ERROR] Flat output compatibility export failed: {export_error_message}")
 
                     self._progress("mechanical", 100, "Complete!")
                     self._emit(
@@ -401,8 +411,8 @@ class API:
                         "done",
                         {
                             "status": export_status,
-                            "folder": folder,
-                            "copy_boxplots_export": export_dir,
+                            "folder": str(output_dir),
+                            "copy_boxplots_export": str(output_dir),
                             "partial_reason": export_error_message,
                         },
                     )
@@ -425,6 +435,8 @@ class API:
                     pw     = float(p.get("boxplot_width",  10))
                     ph     = float(p.get("boxplot_height", 2.5))
                     opt    = self._opt
+                    output_dir = self._mechanical_output_dir(p, folder)
+                    output_dir.mkdir(parents=True, exist_ok=True)
 
                     ref = {
                         "YP (MPa)": {"min": opt(p.get("yp_min")), "max": opt(p.get("yp_max")),
@@ -443,12 +455,32 @@ class API:
                     mechanical_properties.generate_line_graphs(
                         dataframes=dataframes, reference_values=ref,
                         thickness_min=t_min, thickness_max=t_max,
-                        output_folder=folder, plot_size=(pw, ph),
+                        output_folder=str(output_dir), plot_size=(pw, ph),
                     )
 
+                    status = "success"
+                    partial_reason = None
+                    if p.get("flat_output_compatibility"):
+                        try:
+                            self._copy_files_to_flat_output(
+                                folder,
+                                output_dir,
+                                self._linegraph_output_filenames(ref),
+                            )
+                            self._log("mechanical", f"Flat output compatibility copied to: {folder}")
+                        except Exception as export_error:
+                            status = "partial"
+                            partial_reason = str(export_error)
+                            self._log("mechanical", f"[ERROR] Flat output compatibility export failed: {partial_reason}")
+
                     self._progress("mechanical", 100, "Complete!")
+                    self._log("mechanical", f"Structured Mechanical output: {output_dir}")
                     self._log("mechanical", "Line graphs generated successfully.")
-                    self._emit("mechanical", "done", {"status": "success", "folder": folder})
+                    self._emit(
+                        "mechanical",
+                        "done",
+                        {"status": status, "folder": str(output_dir), "partial_reason": partial_reason},
+                    )
 
                 except Exception as e:
                     self._progress("mechanical", 0, "Error")

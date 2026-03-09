@@ -715,14 +715,16 @@
         </p>
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
-          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Data folder</strong> - Click Browse and select the folder with your .xlsx files</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Mechanical input / Grades root parent folder</strong> - Click Browse and select the folder with your .xlsx files. The app also creates each structured Mechanical output under this same parent folder as <code>&lt;Grade&gt;_root_folder</code>.</div></li>
           <li><span class="dot" style="background:var(--blue)"></span><div><strong>Thickness Min / Max (mm)</strong> - Only rows within this thickness range are included in the analysis. Example: 0.6 to 0.8 mm</div></li>
           <li><span class="dot" style="background:var(--blue)"></span><div><strong>Spec limits for YP, TS, El</strong> - Enter the customer's minimum and/or maximum for each property. You can leave a bound blank for one-sided specs</div></li>
-          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Copy Boxplots export (optional)</strong> - Enable this when you want the Mechanical tab to also mirror the four slide-ready images into a folder structure that the <strong>Copy Boxplots to Slides</strong> tab can read directly. When enabled, provide <code>Grade</code> and <code>Current Process Path</code>.</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Grade</strong> - Required because the Mechanical tab now writes outputs directly into the structured folder tree used by <strong>Copy Boxplots to Slides</strong>.</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Current Process Path</strong> - Optional. If left blank, the folder uses <code>Current_process</code>.</div></li>
+          <li><span class="dot" style="background:var(--blue)"></span><div><strong>Flat output compatibility (optional)</strong> - Enable this only if you also need the older flat root-level files copied back into the selected folder for legacy workflows.</div></li>
         </ul>
         <div class="callout callout-info mt-2">
           <span class="callout-icon">🗂</span>
-          <div><strong>What the optional export does</strong> The Mechanical tab still saves its normal outputs into the selected folder exactly as before. In addition, if the export toggle is enabled, it copies <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> into a structured path under the same selected folder so the boxplot PowerPoint automation can find them later.</div>
+          <div><strong>Structured output is now the default</strong> The Mechanical tab now writes its ranking CSVs, boxplots, summary table, and line graphs directly into the structured folder path used by <strong>Copy Boxplots to Slides</strong>. The structured folder is the single source of truth unless you explicitly turn on flat compatibility.</div>
         </div>
       </div>
       <div>
@@ -747,7 +749,7 @@
         </ul>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">🔁</span>
-          <div><strong>Mirrored export path when the toggle is enabled</strong> The extra slide-ready files are copied to <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path&gt;/&lt;Thickness Range&gt;/</code>. This matches the folder contract used by the <strong>Copy Boxplots to Slides</strong> automation.</div>
+          <div><strong>Default Mechanical output path</strong> The Mechanical tab now saves all generated artifacts to <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;_root_folder/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;/&lt;Thickness Range&gt;/</code>. This makes the grade root folder explicit for the <strong>Copy Boxplots to Slides</strong> automation.</div>
         </div>
       </div>
     </div>
@@ -910,11 +912,11 @@
         <h4 style="font-size:.9rem;margin-bottom:.5rem">What you fill in:</h4>
         <ul class="field-list">
           <li><span class="dot" style="background:var(--green)"></span><div><strong>PowerPoint file</strong> - Your presentation template with image placeholders already set up</div></li>
-          <li><span class="dot" style="background:var(--green)"></span><div><strong>Grades Folder (optional)</strong> - The root folder that contains the grade folders. If you leave it blank, the tool uses the folder that contains the PowerPoint file</div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Grade Root Folder or Parent Folder (optional)</strong> - Select either the specific <code>&lt;Grade&gt;_root_folder</code> created by the Mechanical tab or the parent folder that contains one or more such grade root folders. If you leave it blank, the tool uses the folder that contains the PowerPoint file</div></li>
         </ul>
         <div class="callout callout-tip mt-2">
           <span class="callout-icon">💡</span>
-          <div><strong>Run the Mechanical tab first</strong> so <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> already exist in the expected folders before running this step. If you enabled the Mechanical tab's optional <strong>Copy Boxplots export</strong>, you can use that same selected Mechanical folder as the Grades Folder root here.</div>
+          <div><strong>Run the Mechanical tab first</strong> so <code>process_ranking.csv</code>, <code>process_ranking_details.csv</code>, <code>boxplot_YP_(MPa).png</code>, <code>boxplot_TS_(MPa).png</code>, <code>boxplot_El_%.png</code>, and <code>summary_table.png</code> already exist in the expected structured folder before running this step. You can then select either that specific <code>&lt;Grade&gt;_root_folder</code> or its parent folder here.</div>
         </div>
         <div class="callout callout-info mt-2">
           <span class="callout-icon">📋</span>
@@ -922,22 +924,23 @@
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">Expected folder structure</h4>
         <p style="font-size:.88rem;color:var(--muted);margin-bottom:.7rem">
-          The tool starts from the Grades Folder you provide. If that field is left blank, it starts from the same folder as the PowerPoint.
+          The tool starts from the Grade Root Folder or Parent Folder you provide. If that field is left blank, it starts from the same folder as the PowerPoint.
         </p>
         <div class="shell-block">
           <div class="shell-head">Preferred Layout</div>
-          <pre><code>&lt;grades_root&gt;\
-  &lt;Applied NES Grade&gt;\
-    &lt;Applied NES Grade&gt;_&lt;Current&gt;\
-      &lt;ThicknessRange&gt;\
-        boxplot_YP_(MPa).png
-        boxplot_TS_(MPa).png
-        boxplot_El_%.png
-        summary_table.png</code></pre>
+          <pre><code>&lt;grades_root_parent&gt;\
+  &lt;Applied NES Grade&gt;_root_folder\
+    &lt;Applied NES Grade&gt;\
+      &lt;Applied NES Grade&gt;_&lt;Current&gt;\
+        &lt;ThicknessRange&gt;\
+          boxplot_YP_(MPa).png
+          boxplot_TS_(MPa).png
+          boxplot_El_%.png
+          summary_table.png</code></pre>
         </div>
         <div class="shell-block" style="margin-top:.7rem">
           <div class="shell-head">Fallback Layout</div>
-          <pre><code>&lt;grades_root&gt;\
+          <pre><code>&lt;grades_root_or_parent&gt;\
   &lt;Applied NES Grade&gt;\
     &lt;ThicknessRange&gt;\
       boxplot_YP_(MPa).png
@@ -946,30 +949,27 @@
       summary_table.png</code></pre>
         </div>
         <div class="shell-block" style="margin-top:.7rem">
-          <div class="shell-head">Manual Example If Automatic Export Fails</div>
+          <div class="shell-head">Default Mechanical Output Example</div>
           <pre><code>&lt;selected_mechanical_folder&gt;\
-  process_ranking.csv
-  process_ranking_details.csv
-  boxplot_YP_(MPa).png
-  boxplot_TS_(MPa).png
-  boxplot_El_%.png
-  summary_table.png
-  SP121B\
-    SP121B_Current-Process-Path\
-      0.6-0.8\
-        boxplot_YP_(MPa).png
-        boxplot_TS_(MPa).png
-        boxplot_El_%.png
-        summary_table.png</code></pre>
+  SP121B_root_folder\
+    SP121B\
+      SP121B_Current-Process-Path\
+        0.6-0.8\
+          process_ranking.csv
+          process_ranking_details.csv
+          boxplot_YP_(MPa).png
+          boxplot_TS_(MPa).png
+          boxplot_El_%.png
+          summary_table.png</code></pre>
         </div>
         <div class="callout callout-warn mt-2">
           <span class="callout-icon">🛠</span>
-          <div><strong>Manual recovery if the mirrored export fails</strong> Create the <code>&lt;Grade&gt;</code> folder, then the <code>&lt;Grade&gt;_&lt;Current Process Path&gt;</code> folder, then the thickness-range folder such as <code>0.6-0.8</code>. After that, copy the four slide-ready Mechanical files from the selected Mechanical folder into that final thickness folder yourself.</div>
+          <div><strong>Manual recovery if the structured output path is missing</strong> Create the <code>&lt;Grade&gt;_root_folder</code> folder, then the <code>&lt;Grade&gt;</code> folder, then the <code>&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;</code> folder, then the thickness-range folder such as <code>0.6-0.8</code>. After that, place the Mechanical CSVs and slide-ready Mechanical files into that final thickness folder yourself.</div>
         </div>
         <h4 style="font-size:.9rem;margin:.9rem 0 .5rem;">How folder matching works</h4>
         <ul class="field-list">
           <li><span class="dot" style="background:var(--green)"></span><div><strong>Grade folder</strong> - Must match the slide value from <code>Applied NES Grade</code></div></li>
-          <li><span class="dot" style="background:var(--green)"></span><div><strong>Current folder</strong> - Preferred format is <code>&lt;Grade&gt;_&lt;Current&gt;</code>. Spaces in <code>Current</code> are converted to hyphens before matching</div></li>
+          <li><span class="dot" style="background:var(--green)"></span><div><strong>Current folder</strong> - Preferred format is <code>&lt;Grade&gt;_&lt;Current&gt;</code>. Spaces in <code>Current</code> are converted to hyphens before matching, and blank Mechanical values default to <code>Current_process</code></div></li>
           <li><span class="dot" style="background:var(--green)"></span><div><strong>Thickness folder</strong> - Can be a single value such as <code>2</code> or a range such as <code>1.8-2.2</code>. If the slide contains a single thickness number, the tool can choose the range folder that contains that value</div></li>
         </ul>
         <div class="callout callout-special mt-2">
@@ -1108,7 +1108,7 @@
 <section id="outputs">
   <div class="label">Output Reference</div>
   <h2>All output files at a glance</h2>
-  <p class="desc">Most outputs are saved directly into the input folder you selected, and PowerPoint outputs are saved alongside the source presentation using derived filenames such as <code>*_inserted_cad.pptx</code> or <code>*_updated.pptx</code>. If you rerun the same workflow in the same location, those generated files can be replaced.</p>
+  <p class="desc">Mechanical outputs are now written into the structured Mechanical folder path under the selected parent folder using the pattern <code>&lt;Grade&gt;_root_folder/&lt;Grade&gt;/...</code>. Chemistry outputs are saved directly into the selected folder, and PowerPoint outputs are saved alongside the source presentation using derived filenames such as <code>*_inserted_cad.pptx</code> or <code>*_updated.pptx</code>. If you rerun the same workflow in the same location, those generated files can be replaced.</p>
 
   <div class="tbl-wrap">
     <table>
@@ -1259,15 +1259,15 @@
       <h3>Quick mechanical ranking only</h3>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Prepare your Excel files</h4><p>One file per process, all in one folder.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Enter thickness range and spec limits, then click <strong>Generate Box Plots</strong>.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open process_ranking.csv</h4><p>Your processes are ranked with a Quality Index. Done.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Enter grade, thickness range, and spec limits, then click <strong>Generate Box Plots</strong>.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Open the structured output folder</h4><p>Your ranking CSVs and images are saved under <code>&lt;Grade&gt;_root_folder/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current or Current_process&gt;/&lt;Thickness Range&gt;/</code>.</p></div></div>
       </div>
     </div>
     <div>
       <h3>Auto-populate a PowerPoint</h3>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Generate the boxplots and summary image first. Enable <strong>Copy Boxplots export</strong> if you want the folder structure prepared automatically.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Copy Boxplots to Slides</h4><p>Point it at your PowerPoint and the grades root folder to insert the Mechanical visuals.</p></div></div>
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Run Mechanical Properties</h4><p>Generate the structured Mechanical output first. This now creates the folder structure needed by <strong>Copy Boxplots to Slides</strong> by default.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Run Copy Boxplots to Slides</h4><p>Point it at your PowerPoint and either the specific <code>&lt;Grade&gt;_root_folder</code> or its parent folder to insert the Mechanical visuals.</p></div></div>
         <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Run Excel to Slides if needed</h4><p>Use this separately when you also have an Excel table and a matching PowerPoint table template to populate.</p></div></div>
       </div>
     </div>

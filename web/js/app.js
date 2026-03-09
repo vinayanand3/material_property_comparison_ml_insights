@@ -294,16 +294,10 @@
       boxplot_width: parseNum(byId('mech-bw')?.value || '10', { required: true }),
       boxplot_height: parseNum(byId('mech-bh')?.value || '2.5', { required: true }),
       ascending: (byId('mech-sort')?.value || 'desc') === 'asc',
-      export_copy_boxplots: !!byId('mech-export-copyboxplots')?.checked,
-      export_grade: byId('mech-export-grade')?.value?.trim() || '',
-      export_current_process_path: byId('mech-export-current')?.value?.trim() || '',
+      output_grade: byId('mech-export-grade')?.value?.trim() || '',
+      output_current_process_path: byId('mech-export-current')?.value?.trim() || '',
+      flat_output_compatibility: !!byId('mech-flat-compatibility')?.checked,
     };
-  }
-
-  function syncMechanicalExportFields() {
-    const enabled = !!byId('mech-export-copyboxplots')?.checked;
-    const fields = byId('mech-copyboxplots-fields');
-    if (fields) fields.classList.toggle('hidden', !enabled);
   }
 
   async function runMechanicalBoxplots() {
@@ -311,9 +305,7 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const p = buildMechanicalPayload();
       if (!p.folder) throw new Error('Please select an input folder for mechanical analysis.');
-      if (p.export_copy_boxplots && (!p.export_grade || !p.export_current_process_path)) {
-        throw new Error('Please enter both Grade and Current Process Path for Copy Boxplots export.');
-      }
+      if (!p.output_grade) throw new Error('Please enter Grade for the structured Mechanical output path.');
       setRunning('mechanical', true, 'Starting boxplot workflow...');
       setProgress('mechanical', 5);
       appendLog('mechanical', 'Dispatching mechanical boxplots task...', 'info');
@@ -332,6 +324,7 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const p = buildMechanicalPayload();
       if (!p.folder) throw new Error('Please select an input folder for mechanical analysis.');
+      if (!p.output_grade) throw new Error('Please enter Grade for the structured Mechanical output path.');
       setRunning('mechanical', true, 'Starting line graph workflow...');
       setProgress('mechanical', 5);
       appendLog('mechanical', 'Dispatching mechanical line graphs task...', 'info');
@@ -651,7 +644,6 @@
       setStatus(tab, 'Ready');
     });
 
-    syncMechanicalExportFields();
     appendLog('excel', 'UI initialized. Select files and start the workflow.', 'info');
   }
 
@@ -679,7 +671,6 @@
   document.addEventListener('DOMContentLoaded', async () => {
     wireNavigation();
     wireConsoleResizers();
-    byId('mech-export-copyboxplots')?.addEventListener('change', syncMechanicalExportFields);
     exposeGlobals();
     initDefaults();
   });
