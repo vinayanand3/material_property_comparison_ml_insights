@@ -200,6 +200,17 @@
           </div>
         </div>
 
+        <div class="grid-2" id="mech-copyboxplots-fields">
+          <div class="field">
+            <label>Grade</label>
+            <input type="text" id="mech-export-grade" placeholder="Example: SP121B">
+          </div>
+          <div class="field">
+            <label>Current Process Path  <span class="field-hint">(optional)</span></label>
+            <input type="text" id="mech-export-current" placeholder="Defaults to Current_process if blank">
+          </div>
+        </div>
+
         <!-- Thickness -->
         <div class="card">
           <div class="card-title">Thickness Range (mm)</div>
@@ -281,17 +292,6 @@
             <div class="toggle-copy">
               <strong>Mechanical outputs are written into the structured Copy Boxplots folder path by default</strong>
               <div class="toggle-note">The structured folder is now the primary output location for ranking CSVs, boxplots, summary tables, and line graphs. If <code>Current Process Path</code> is left blank, the folder uses <code>Current_process</code>.</div>
-            </div>
-
-            <div class="grid-2 mt-2" id="mech-copyboxplots-fields">
-              <div class="field">
-                <label>Grade</label>
-                <input type="text" id="mech-export-grade" placeholder="Example: SP121B">
-              </div>
-              <div class="field">
-                <label>Current Process Path  <span class="field-hint">(optional)</span></label>
-                <input type="text" id="mech-export-current" placeholder="Defaults to Current_process if blank">
-              </div>
             </div>
 
             <label class="toggle-line mt-2" for="mech-flat-compatibility">
