@@ -296,7 +296,6 @@
       ascending: (byId('mech-sort')?.value || 'desc') === 'asc',
       output_grade: byId('mech-export-grade')?.value?.trim() || '',
       output_current_process_path: byId('mech-export-current')?.value?.trim() || '',
-      flat_output_compatibility: !!byId('mech-flat-compatibility')?.checked,
     };
   }
 
@@ -305,7 +304,7 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const p = buildMechanicalPayload();
       if (!p.folder) throw new Error('Please select an input folder for mechanical analysis.');
-      if (!p.output_grade) throw new Error('Please enter Grade for the structured Mechanical output path.');
+      if (!p.output_grade) throw new Error('Please enter Grade for the centralized Mechanical output folder.');
       setRunning('mechanical', true, 'Starting boxplot workflow...');
       setProgress('mechanical', 5);
       appendLog('mechanical', 'Dispatching mechanical boxplots task...', 'info');
@@ -324,7 +323,7 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const p = buildMechanicalPayload();
       if (!p.folder) throw new Error('Please select an input folder for mechanical analysis.');
-      if (!p.output_grade) throw new Error('Please enter Grade for the structured Mechanical output path.');
+      if (!p.output_grade) throw new Error('Please enter Grade for the centralized Mechanical output folder.');
       setRunning('mechanical', true, 'Starting line graph workflow...');
       setProgress('mechanical', 5);
       appendLog('mechanical', 'Dispatching mechanical line graphs task...', 'info');

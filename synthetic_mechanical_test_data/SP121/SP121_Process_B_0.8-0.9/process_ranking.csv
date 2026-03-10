@@ -1,0 +1,6 @@
+Process Path,ProcessScore,Rank,QualityIndex
+^Process_A,1.0,1.0,100.0
+Process_C,0.0,2.0,0.0
+Process_B,0.0,3.0,0.0
+Process_E,0.0,4.0,0.0
+Process_D,0.0,5.0,0.0

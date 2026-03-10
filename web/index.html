@@ -189,13 +189,13 @@
           <div class="card-body">
             <div class="file-row">
               <div class="field" style="flex:1">
-                <label>Folder containing Excel files and grade root folders</label>
+                <label>Folder containing Excel files and centralized Mechanical outputs</label>
                 <input type="text" id="mech-folder" readonly placeholder="Select folder with .xlsx process data…">
               </div>
               <button class="btn btn-browse" onclick="browseFolder('mech-folder')">Browse</button>
             </div>
             <div class="templates-note mt-2">
-              Select the Mechanical Excel folder here. The app will create the structured output under <code>&lt;selected folder&gt;/&lt;Grade&gt;_root_folder/</code>, and that same grade root folder is what you can select later in <strong>Copy Boxplots to Slides</strong>.
+              Select the Mechanical Excel folder here. The app will create each Mechanical output folder directly under this same root using <code>&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;_&lt;Thickness Range&gt;</code>. This same root folder is what you can later select in <strong>Copy Boxplots to Slides</strong>.
             </div>
           </div>
         </div>
@@ -286,27 +286,6 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">Output Structure</div>
-          <div class="card-body">
-            <div class="toggle-copy">
-              <strong>Mechanical outputs are written into the structured Copy Boxplots folder path by default</strong>
-              <div class="toggle-note">The structured folder is now the primary output location for ranking CSVs, boxplots, summary tables, and line graphs. If <code>Current Process Path</code> is left blank, the folder uses <code>Current_process</code>.</div>
-            </div>
-
-            <label class="toggle-line mt-2" for="mech-flat-compatibility">
-              <input type="checkbox" id="mech-flat-compatibility">
-              <div class="toggle-copy">
-                <strong>Flat output compatibility  (optional)</strong>
-                <div class="toggle-note">Also copy the generated Mechanical artifacts back into the selected parent folder using the older flat layout for compatibility with legacy workflows.</div>
-              </div>
-            </label>
-
-            <div class="templates-note mt-2">
-              Structured output path: <code>&lt;selected mechanical folder&gt;/&lt;Grade&gt;_root_folder/&lt;Grade&gt;/&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;/&lt;Thickness Range&gt;/</code>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="pane-footer">
@@ -511,13 +490,13 @@
             </div>
             <div class="file-row">
               <div class="field" style="flex:1">
-                <label>Grade Root Folder or Parent Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
-                <input type="text" id="bp-gradesdir" readonly placeholder="Select &lt;Grade&gt;_root_folder or its parent (optional)…">
+                <label>Mechanical Boxplots Root Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
+                <input type="text" id="bp-gradesdir" readonly placeholder="Select the centralized Mechanical root folder (optional)…">
               </div>
               <button class="btn btn-browse" onclick="browseFolder('bp-gradesdir')">Browse</button>
             </div>
             <div class="templates-note">
-              Use the same folder family created by the Mechanical tab. You can select either the specific <code>&lt;Grade&gt;_root_folder</code> or the parent folder that contains one or more grade root folders.
+              Select the same root folder used in the Mechanical tab, or a parent folder above multiple grade folders. The app will search recursively below that folder for combos named like <code>&lt;Grade&gt;_&lt;Current&gt;_&lt;Thickness Range&gt;</code>.
             </div>
           </div>
         </div>

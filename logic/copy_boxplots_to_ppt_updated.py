@@ -8,9 +8,10 @@ and navigating a folder hierarchy derived from three columns:
  - Current
 
 Folder layouts supported (relative to the PPTX folder by default):
-A) <materials_root>/<Grade>_root_folder/<Grade>/<Grade>_<Current>/<ThicknessRange>/
-B) <materials_root>/<Grade>/<Grade>_<Current>/<ThicknessRange>/
-C) <materials_root>/<Grade>/<ThicknessRange>/ (fallback)
+A) <materials_root>/<Grade>_<Current>_<ThicknessRange>/
+B) <materials_root>/<Grade>_root_folder/<Grade>/<Grade>_<Current>/<ThicknessRange>/
+C) <materials_root>/<Grade>/<Grade>_<Current>/<ThicknessRange>/
+D) <materials_root>/<Grade>/<ThicknessRange>/ (fallback)
 
 In each thickness folder we expect image files named exactly:
  - boxplot_YP_(MPa).png  -> goes to placeholder named 'Yield'
@@ -239,6 +240,13 @@ class Combo:
     thickness_raw: str
     current: str
 
+@dataclass
+class FolderCandidate:
+    path: Path
+    grade: str
+    current: str
+    thickness: str
+
 def resolve_current_column_index(col_map: Dict[str, int]) -> Optional[int]:
     exact_current = col_map.get(normalize_header_text("Current"))
     if exact_current is not None:
@@ -269,18 +277,97 @@ def select_first_complete_row(tbl, col_map: Dict[str, int]) -> Optional[Combo]:
             continue
     return None
 
-def choose_base_dir(root: Path, grade: str, current: str) -> Path:
+def _thickness_variants(raw: str) -> List[str]:
+    val, rng, norm = parse_thickness_cell(raw)
+    variants = []
+    if val is not None:
+        variants.extend([f"{val:g}", f"{val:.1f}", f"{val:.2f}"])
+    if rng is not None:
+        variants.extend([norm, f"{rng[0]:.1f}-{rng[1]:.1f}", f"{rng[0]:.2f}-{rng[1]:.2f}"])
+    ordered: List[str] = []
+    seen = set()
+    for item in variants:
+        if item not in seen:
+            ordered.append(item)
+            seen.add(item)
+    return ordered
+
+def collect_flat_candidates(root: Path, grade: str, current: str) -> List[FolderCandidate]:
+    candidates: List[FolderCandidate] = []
+    prefix = f"{grade}_{current}_"
+    if not root.exists():
+        return candidates
+
+    for child in root.rglob("*"):
+        if not child.is_dir():
+            continue
+        name = child.name
+        if not name.startswith(prefix):
+            continue
+        thickness = name[len(prefix):]
+        if not thickness:
+            continue
+        candidates.append(FolderCandidate(path=child, grade=grade, current=current, thickness=thickness))
+    return candidates
+
+def find_flat_combo_dir(root: Path, grade: str, current: str, thickness_value: str) -> Optional[Path]:
+    if not root.exists():
+        return None
+
+    flat_candidates = collect_flat_candidates(root, grade, current)
+
+    thickness_variants = _thickness_variants(thickness_value)
+    for thickness in thickness_variants:
+        target_name = f"{grade}_{current}_{thickness}"
+        for candidate in flat_candidates:
+            if candidate.path.name == target_name:
+                return candidate.path
+
+    val, rng, _ = parse_thickness_cell(thickness_value)
+    if rng is not None:
+        return None
+    if val is None:
+        return None
+
+    matches = []
+    for candidate in flat_candidates:
+        cand_val, cand_rng, _ = parse_thickness_cell(candidate.thickness)
+        if cand_rng is None:
+            continue
+        lo, hi = cand_rng
+        if (lo - 1e-6) <= val <= (hi + 1e-6):
+            matches.append((hi - lo, lo, candidate.path))
+    if not matches:
+        return None
+    matches.sort(key=lambda x: (x[0], x[1]))
+    return matches[0][2]
+
+def choose_nested_base_dir(root: Path, grade: str, current: str) -> Path:
     root_wrapper = root / f"{grade}_root_folder"
     wrapped_grade_dir = root_wrapper / grade
     direct_grade_dir = root / grade
     candidate_grade_dirs = [wrapped_grade_dir, direct_grade_dir]
 
+    if root.name == f"{grade}_root_folder":
+        candidate_grade_dirs.insert(0, root / grade)
+    elif root.name == grade:
+        candidate_grade_dirs.insert(0, root)
+
+    deduped_grade_dirs: List[Path] = []
+    seen = set()
     for grade_dir in candidate_grade_dirs:
+        key = str(grade_dir)
+        if key in seen:
+            continue
+        deduped_grade_dirs.append(grade_dir)
+        seen.add(key)
+
+    for grade_dir in deduped_grade_dirs:
         curr_dir_named = grade_dir / f"{grade}_{current}"
         if curr_dir_named.exists():
             return curr_dir_named
 
-    for grade_dir in candidate_grade_dirs:
+    for grade_dir in deduped_grade_dirs:
         if grade_dir.exists():
             logger.info(" Folder %s not found; falling back to %s", grade_dir / f"{grade}_{current}", grade_dir)
             return grade_dir
@@ -368,15 +455,19 @@ def process_presentation(pptx_in: Path, pptx_out: Path, materials_root: Optional
         current = combo.current.strip().replace(" ", "-")
         thickness = combo.thickness_raw.strip()
 
-        base_dir = choose_base_dir(root, grade, current)
-        thick_dir = find_thickness_folder(thickness, base_dir)
-        if not thick_dir:
-            logger.error(" Could not resolve thickness directory for '%s' under %s", thickness, base_dir)
-            # Record that all expected images are missing due to folder resolution failure
-            for label, filename in FILE_MAP.items():
-                expected = str((base_dir / filename).resolve())
-                missing_records.append((si, grade, current, thickness, label, expected))
-            continue
+        thick_dir = find_flat_combo_dir(root, grade, current, thickness)
+        if thick_dir is not None:
+            logger.info(" Resolved flat combo folder: %s", thick_dir)
+        else:
+            base_dir = choose_nested_base_dir(root, grade, current)
+            thick_dir = find_thickness_folder(thickness, base_dir)
+            if not thick_dir:
+                logger.error(" Could not resolve thickness directory for '%s' under %s", thickness, base_dir)
+                # Record that all expected images are missing due to folder resolution failure
+                for label, filename in FILE_MAP.items():
+                    expected = str((base_dir / filename).resolve())
+                    missing_records.append((si, grade, current, thickness, label, expected))
+                continue
 
         ph_map = {label: get_placeholder_by_name(slide, label) for label in LABELS}
         used = 0

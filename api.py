@@ -16,7 +16,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import sys
 import threading
 import zipfile
@@ -203,7 +202,7 @@ class API:
     def _validate_folder_segment(label: str, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError(f"{label} is required for the structured Mechanical output path.")
+            raise ValueError(f"{label} is required for the centralized Mechanical output folder.")
         if re.search(r'[<>:"/\\|?*]', cleaned):
             raise ValueError(
                 f"{label} contains characters that are not valid in folder names."
@@ -219,34 +218,7 @@ class API:
             float(p["thickness_min"]),
             float(p["thickness_max"]),
         )
-        return Path(folder) / f"{grade}_root_folder" / grade / f"{grade}_{current_dir}" / thickness_dir
-
-    @staticmethod
-    def _copy_files_to_flat_output(root_folder: str, source_dir: Path, filenames: list[str]) -> None:
-        root = Path(root_folder)
-        for filename in filenames:
-            src = source_dir / filename
-            if not src.exists():
-                raise FileNotFoundError(f"Expected Mechanical output not found for flat compatibility: {src}")
-            shutil.copy2(src, root / filename)
-
-    @staticmethod
-    def _expected_mechanical_boxplot_outputs() -> list[str]:
-        return [
-            "process_ranking.csv",
-            "process_ranking_details.csv",
-            "boxplot_YP_(MPa).png",
-            "boxplot_TS_(MPa).png",
-            "boxplot_El_%.png",
-            "summary_table.png",
-        ]
-
-    @staticmethod
-    def _linegraph_output_filenames(reference_values: dict) -> list[str]:
-        return [
-            f"linegraph_{prop.replace(' ', '_')}_minmeanmax.png"
-            for prop in reference_values.keys()
-        ]
+        return Path(folder) / f"{grade}_{current_dir}_{thickness_dir}"
 
     # ── Excel → PPT ────────────────────────────────────────────────────────
 
@@ -336,7 +308,7 @@ class API:
                     self._progress("mechanical", 40, "Saving ranking CSVs…")
                     rank_df.to_csv(output_dir / "process_ranking.csv", index=False)
                     detail_df.to_csv(output_dir / "process_ranking_details.csv", index=False)
-                    self._log("mechanical", f"Structured Mechanical output: {output_dir}")
+                    self._log("mechanical", f"Centralized Mechanical output: {output_dir}")
                     self._log("mechanical", f"Saved {output_dir / 'process_ranking.csv'}")
                     self._log("mechanical", f"Saved {output_dir / 'process_ranking_details.csv'}")
 
@@ -390,30 +362,15 @@ class API:
                         rows=disp.fillna("").astype(str).values.tolist(),
                     )
 
-                    export_status = "success"
-                    export_error_message = None
-                    if p.get("flat_output_compatibility"):
-                        try:
-                            self._copy_files_to_flat_output(
-                                folder,
-                                output_dir,
-                                self._expected_mechanical_boxplot_outputs(),
-                            )
-                            self._log("mechanical", f"Flat output compatibility copied to: {folder}")
-                        except Exception as export_error:
-                            export_status = "partial"
-                            export_error_message = str(export_error)
-                            self._log("mechanical", f"[ERROR] Flat output compatibility export failed: {export_error_message}")
-
                     self._progress("mechanical", 100, "Complete!")
                     self._emit(
                         "mechanical",
                         "done",
                         {
-                            "status": export_status,
+                            "status": "success",
                             "folder": str(output_dir),
                             "copy_boxplots_export": str(output_dir),
-                            "partial_reason": export_error_message,
+                            "partial_reason": None,
                         },
                     )
 
@@ -458,28 +415,13 @@ class API:
                         output_folder=str(output_dir), plot_size=(pw, ph),
                     )
 
-                    status = "success"
-                    partial_reason = None
-                    if p.get("flat_output_compatibility"):
-                        try:
-                            self._copy_files_to_flat_output(
-                                folder,
-                                output_dir,
-                                self._linegraph_output_filenames(ref),
-                            )
-                            self._log("mechanical", f"Flat output compatibility copied to: {folder}")
-                        except Exception as export_error:
-                            status = "partial"
-                            partial_reason = str(export_error)
-                            self._log("mechanical", f"[ERROR] Flat output compatibility export failed: {partial_reason}")
-
                     self._progress("mechanical", 100, "Complete!")
-                    self._log("mechanical", f"Structured Mechanical output: {output_dir}")
+                    self._log("mechanical", f"Centralized Mechanical output: {output_dir}")
                     self._log("mechanical", "Line graphs generated successfully.")
                     self._emit(
                         "mechanical",
                         "done",
-                        {"status": status, "folder": str(output_dir), "partial_reason": partial_reason},
+                        {"status": "success", "folder": str(output_dir), "partial_reason": None},
                     )
 
                 except Exception as e:
