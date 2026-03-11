@@ -144,6 +144,7 @@ class StructuredRowRecord:
     source_row: str
     folder: Path
     slots: Dict[str, Path]
+    slot_meta: Dict[str, dict]
 
 
 def safe_filename(name: str) -> str:
@@ -179,6 +180,18 @@ def _slot_file_from_dir(row_dir: Path, slot: str) -> Optional[Path]:
     return None
 
 
+def _slot_looks_like_iso(slot: str, slot_meta: dict, slot_path: Path) -> bool:
+    if slot == "ISO":
+        return True
+    capture_kind = str(slot_meta.get("capture_kind", "")).strip().lower()
+    if capture_kind in {"iso_context", "combined_iso"}:
+        return True
+    source_file = str(slot_meta.get("source_file", "")).strip().lower()
+    if "iso" in source_file:
+        return True
+    return "iso" in slot_path.stem.lower()
+
+
 def build_structured_index(img_dir: Path):
     by_row_key: Dict[str, StructuredRowRecord] = {}
     by_source_row: Dict[str, StructuredRowRecord] = {}
@@ -193,6 +206,7 @@ def build_structured_index(img_dir: Path):
             manifest = _load_manifest(manifest_path) if manifest_path.exists() else {}
             source_row = " ".join(str(manifest.get("source_row", "")).split())
             slots: Dict[str, Path] = {}
+            slot_meta: Dict[str, dict] = {}
 
             manifest_slots = manifest.get("slots", {}) if isinstance(manifest.get("slots"), dict) else {}
             for slot in ["ISO", "LH", "RH"]:
@@ -201,10 +215,12 @@ def build_structured_index(img_dir: Path):
                 candidate = (row_dir / entry_file) if entry_file else None
                 if candidate and candidate.exists():
                     slots[slot] = candidate
+                    slot_meta[slot] = entry if isinstance(entry, dict) else {}
                     continue
                 fallback = _slot_file_from_dir(row_dir, slot)
                 if fallback:
                     slots[slot] = fallback
+                    slot_meta[slot] = entry if isinstance(entry, dict) else {}
 
             if not slots and not manifest_path.exists():
                 continue
@@ -214,6 +230,7 @@ def build_structured_index(img_dir: Path):
                 source_row=source_row,
                 folder=row_dir,
                 slots=slots,
+                slot_meta=slot_meta,
             )
             by_row_key.setdefault(record.row_key, record)
             if source_row:
@@ -381,10 +398,16 @@ def insert_image_into_placeholder(slide, ph, img_path: Path):
 
 def _underscore_variants_for_part(pn_clean: str):
     base = pn_clean.replace("/", "_").replace(" ", "_")
-    return [
+    variants = [
         base,           # e.g., '66326_6RR2A'
         f"{base}_ISO",  # e.g., '66326_6RR2A_ISO'
     ]
+    if "/" not in pn_clean and "_" in base:
+        variants.extend([
+            base.replace("_", "__", 1),
+            f"{base.replace('_', '__', 1)}_ISO",
+        ])
+    return variants
 
 
 def _iso_specific_candidates(pn_clean: str, img_dir: Path):
@@ -648,6 +671,15 @@ def process_presentation(
                 for target, img_path in structured_record.slots.items():
                     if target not in ph_by_name:
                         continue
+                    slot_meta = structured_record.slot_meta.get(target, {})
+                    if target in {"LH", "RH"} and _slot_looks_like_iso(target, slot_meta, img_path):
+                        logger.warning(
+                            "  Ignoring structured %s slot for '%s' because it points to an ISO/context image: %s",
+                            target,
+                            s,
+                            img_path.name,
+                        )
+                        continue
                     planned.append((target, img_path, s, f"structured:{structured_how}"))
                     structured_targets.add(target)
 
@@ -704,11 +736,17 @@ def process_presentation(
                         if "iso" in img.stem.lower():
                             pn_clean = (pn or "").strip()
                             base = pn_clean.replace("/", "_").replace(" ", "_")
+                            base_variants = [base]
+                            if "/" not in pn_clean and "_" in base:
+                                base_variants.append(base.replace("_", "__", 1))
                             found_non_iso = None
-                            for ext in IMAGE_EXTS:
-                                cand = img_dir / f"{base}{ext}"
-                                if cand.exists():
-                                    found_non_iso = cand
+                            for variant in base_variants:
+                                for ext in IMAGE_EXTS:
+                                    cand = img_dir / f"{variant}{ext}"
+                                    if cand.exists():
+                                        found_non_iso = cand
+                                        break
+                                if found_non_iso is not None:
                                     break
                             if found_non_iso:
                                 logger.debug("  Non-ISO override for %s target: %s -> %s", target, img.name, found_non_iso.name)

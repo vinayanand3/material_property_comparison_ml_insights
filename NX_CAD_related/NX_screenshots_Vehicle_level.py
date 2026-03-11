@@ -20,6 +20,12 @@ from datetime import datetime
 from pathlib import Path
 import NXOpen
 
+from screenshot_capture_rules import (
+    safe_filename as shared_safe_filename,
+    safe_filename_with_extra_underscore_if_no_slash as shared_vehicle_safe_filename,
+    structured_slot_for_capture,
+)
+
 # ------------------------ Configuration ------------------------
 BASE_DIR = Path(__file__).resolve().parent
 CWD = BASE_DIR
@@ -141,21 +147,11 @@ def norm(s: str):
     return out
 
 def safe_filename(name: str) -> str:
-    # Replace anything not alnum, dot, underscore, dash with underscore
-    s = re.sub(r'[^A-Za-z0-9._\-]+', '_', name).strip('_')
-    return s or "untitled"
+    return shared_safe_filename(name)
 
 # --- NEW helper for your naming rule ---
 def safe_filename_with_extra_underscore_if_no_slash(original: str) -> str:
-    """
-    Builds a safe filename from the original string, and if the original
-    contains NO '/', doubles the first underscore (i.e., adds an extra underscore
-    between the first two tokens).
-    """
-    s = safe_filename(original)
-    if '/' not in original:
-        s = s.replace('_', '__', 1)
-    return s
+    return shared_vehicle_safe_filename(original)
 
 def unique_path(path: Path) -> Path:
     if not path.exists():
@@ -172,9 +168,12 @@ def row_key_for_structured(row: str) -> str:
     return safe_filename(row)
 
 def slot_name_for_expanded(expanded: list[str], idx: int, default_single_target: str = "LH") -> str:
-    if len(expanded) == 2 and expanded[0] != expanded[1]:
-        return "RH" if idx == 0 else "LH"
-    return default_single_target
+    return structured_slot_for_capture(
+        expanded,
+        idx,
+        default_single_target=default_single_target,
+        single_capture_kind="side",
+    )
 
 def _load_manifest(manifest_path: Path) -> dict:
     if not manifest_path.exists():
@@ -190,7 +189,8 @@ def _load_manifest(manifest_path: Path) -> dict:
     return {"slots": {}}
 
 def mirror_structured_capture(base_dir: Path, source_row: str, slot: str, src_png: Path,
-                              capture_method: str, part_identifier: str):
+                              capture_method: str, part_identifier: str,
+                              capture_kind: str = ""):
     if not STRUCTURED_EXPORT_ENABLED or not src_png or not src_png.exists():
         return
     try:
@@ -208,6 +208,8 @@ def mirror_structured_capture(base_dir: Path, source_row: str, slot: str, src_pn
             "file": dest.name,
             "part_identifier": part_identifier,
             "capture_method": capture_method,
+            "capture_kind": capture_kind or "unspecified",
+            "source_file": src_png.name,
         }
         with open(manifest_path, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)
@@ -798,7 +800,8 @@ def main():
                         if ok:
                             status = "OK"; ok_cnt += 1
                             mirror_structured_capture(
-                                STRUCTURED_OUTPUT_DIR, row, "ISO", out_png, capture_method, row
+                                STRUCTURED_OUTPUT_DIR, row, "ISO", out_png, capture_method, row,
+                                capture_kind="combined_iso",
                             )
                         else:
                             status = "CAPTURE_FAIL"; error_msg = err or "capture failed"; fail_cnt += 1
@@ -830,10 +833,20 @@ def main():
                                     mirror_structured_capture(
                                         STRUCTURED_OUTPUT_DIR,
                                         row,
-                                        slot_name_for_expanded(expanded, idx),
+                                        structured_slot_for_capture(
+                                            expanded,
+                                            idx,
+                                            single_capture_kind=(
+                                                "iso" if len(expanded) == 1 and ALWAYS_SHOW_INCLUDE_SUBTREE else "side"
+                                            ),
+                                        ),
                                         out_png,
                                         cmethod,
                                         pn,
+                                        capture_kind=(
+                                            "iso_context" if len(expanded) == 1 and ALWAYS_SHOW_INCLUDE_SUBTREE
+                                            else "side_component"
+                                        ),
                                     )
                                 else:
                                     st = "CAPTURE_FAIL"; emsg = err or "capture failed"; fail_cnt += 1
@@ -898,10 +911,20 @@ def main():
                             mirror_structured_capture(
                                 STRUCTURED_OUTPUT_DIR,
                                 row,
-                                slot_name_for_expanded(expanded, idx),
+                                structured_slot_for_capture(
+                                    expanded,
+                                    idx,
+                                    single_capture_kind=(
+                                        "iso" if len(expanded) == 1 and ALWAYS_SHOW_INCLUDE_SUBTREE else "side"
+                                    ),
+                                ),
                                 out_png,
                                 capture_method,
                                 pn,
+                                capture_kind=(
+                                    "iso_context" if len(expanded) == 1 and ALWAYS_SHOW_INCLUDE_SUBTREE
+                                    else "side_component"
+                                ),
                             )
                         else:
                             status = "CAPTURE_FAIL"; error_msg = err or "capture failed"; fail_cnt += 1
