@@ -365,14 +365,26 @@
   async function downloadNxScriptsBundle() {
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
+      const scriptType = byId('templates-script-type')?.value || 'component';
       const vehiclePart = byId('templates-vehicle-part')?.value?.trim() || '';
-      const result = await window.pywebview.api.export_nx_scripts_bundle(vehiclePart);
+      const workbookPath = byId('templates-parts-workbook')?.value?.trim() || '';
+      if (!workbookPath) throw new Error('Please select the parts list workbook used to create the slides.');
+      const result = await window.pywebview.api.export_nx_scripts_bundle(scriptType, vehiclePart, workbookPath);
       if (result?.status === 'cancelled') return;
       if (result?.error) throw new Error(result.error);
       showToast('NX scripts bundle saved successfully.', 'success');
     } catch (err) {
       showToast(`Could not save NX scripts bundle: ${fmtError(err)}`, 'error');
     }
+  }
+
+  function syncTemplatesScriptUi() {
+    const scriptType = byId('templates-script-type')?.value || 'component';
+    const showVehicle = scriptType === 'vehicle';
+    const vehicleField = byId('templates-vehicle-field');
+    const vehicleNote = byId('templates-vehicle-note');
+    if (vehicleField) vehicleField.style.display = showVehicle ? '' : 'none';
+    if (vehicleNote) vehicleNote.style.display = showVehicle ? '' : 'none';
   }
 
   function buildChemPayloadBase() {
@@ -644,6 +656,7 @@
     });
 
     appendLog('excel', 'UI initialized. Select files and start the workflow.', 'info');
+    syncTemplatesScriptUi();
   }
 
   function exposeGlobals() {
@@ -671,6 +684,7 @@
     wireNavigation();
     wireConsoleResizers();
     exposeGlobals();
+    byId('templates-script-type')?.addEventListener('change', syncTemplatesScriptUi);
     initDefaults();
   });
 })();

@@ -19,11 +19,13 @@ import re
 import sys
 import threading
 import zipfile
+import csv
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
 import webview
+from openpyxl import load_workbook
 
 # ── Logic imports (unchanged) ──────────────────────────────────────────────
 from logic import chemistry_comparison
@@ -149,6 +151,53 @@ class API:
             raise FileNotFoundError(f"Bundled file not found: {relative_path}")
         return path.read_bytes()
 
+    def _extract_part_numbers_from_workbook(self, workbook_path: str) -> list[str]:
+        path = Path(workbook_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Parts list workbook not found: {workbook_path}")
+
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        try:
+            sheet = workbook.active
+
+            header_row_idx = None
+            target_col_idx = None
+            for row_idx, row in enumerate(sheet.iter_rows(min_row=1, max_row=25, values_only=True), start=1):
+                for col_idx, cell_value in enumerate(row, start=1):
+                    header = str(cell_value or "").strip()
+                    if header.lower() == "part number":
+                        header_row_idx = row_idx
+                        target_col_idx = col_idx
+                        break
+                if target_col_idx is not None:
+                    break
+
+            if target_col_idx is None:
+                raise ValueError("Selected workbook is missing a 'Part Number' column.")
+
+            values = []
+            for row in sheet.iter_rows(min_row=header_row_idx + 1, values_only=True):
+                if target_col_idx > len(row):
+                    continue
+                value = str(row[target_col_idx - 1] or "").strip()
+                if value:
+                    values.append(value)
+
+            if not values:
+                raise ValueError("Selected workbook has a 'Part Number' column but no part values.")
+            return values
+        finally:
+            workbook.close()
+
+    def _build_parts_csv_bytes(self, workbook_path: str) -> bytes:
+        part_numbers = self._extract_part_numbers_from_workbook(workbook_path)
+        out = io.StringIO()
+        writer = csv.writer(out, lineterminator="\n")
+        writer.writerow(["Part Identifier"])
+        for value in part_numbers:
+            writer.writerow([value])
+        return out.getvalue().encode("utf-8")
+
     def _customize_vehicle_script(self, raw_text: str, vehicle_part_identifier: str) -> str:
         part = vehicle_part_identifier.strip()
         if not part:
@@ -160,6 +209,28 @@ class API:
             raw_text,
             count=1,
         )
+
+    def _render_nx_script_text(self, script_type: str, vehicle_part_identifier: str = "") -> tuple[str, bytes]:
+        profile_name = "vehicle" if script_type == "vehicle" else "component"
+        script_name = (
+            "NX_screenshots_Vehicle_level.py"
+            if profile_name == "vehicle"
+            else "NX_screenshots_Component_level.py"
+        )
+
+        unified_text = self._read_resource_bytes(
+            "NX_CAD_related/NX_screenshots_unified.py"
+        ).decode("utf-8")
+
+        overrides = {}
+        if profile_name == "vehicle" and vehicle_part_identifier.strip():
+            overrides["always_show_identifier"] = vehicle_part_identifier.strip()
+
+        launcher = (
+            "\n\nif __name__ == \"__main__\":\n"
+            f"    main(profile_name={json.dumps(profile_name)}, overrides={json.dumps(overrides)})\n"
+        )
+        return script_name, (unified_text + launcher).encode("utf-8")
 
     def export_templates_bundle(self):
         save_path = self.save_file("templates_and_models_bundle.zip")
@@ -173,23 +244,32 @@ class API:
         output = self._write_zip_bundle(save_path, files)
         return {"status": "success", "output": output}
 
-    def export_nx_scripts_bundle(self, vehicle_part_identifier: str = ""):
-        save_path = self.save_file("nx_scripts_bundle.zip")
+    def export_nx_scripts_bundle(
+        self,
+        script_type: str = "component",
+        vehicle_part_identifier: str = "",
+        workbook_path: str = "",
+    ):
+        workbook_path = str(workbook_path or "").strip()
+        if not workbook_path:
+            raise ValueError("Please select the parts list workbook used to create the slides.")
+
+        bundle_name = (
+            "nx_vehicle_level_bundle.zip" if script_type == "vehicle" else "nx_component_level_bundle.zip"
+        )
+        save_path = self.save_file(bundle_name)
         if not save_path:
             return {"status": "cancelled"}
 
-        vehicle_text = self._read_resource_bytes(
-            "NX_CAD_related/NX_screenshots_Vehicle_level.py"
-        ).decode("utf-8")
-        vehicle_text = self._customize_vehicle_script(vehicle_text, vehicle_part_identifier)
+        script_name, script_bytes = self._render_nx_script_text(
+            script_type,
+            vehicle_part_identifier=vehicle_part_identifier,
+        )
+        parts_csv_bytes = self._build_parts_csv_bytes(workbook_path)
 
         files = [
-            ("parts.csv", self._read_resource_bytes("parts.csv")),
-            (
-                "NX_screenshots_Component_level.py",
-                self._read_resource_bytes("NX_CAD_related/NX_screenshots_Component_level.py"),
-            ),
-            ("NX_screenshots_Vehicle_level.py", vehicle_text.encode("utf-8")),
+            ("parts.csv", parts_csv_bytes),
+            (script_name, script_bytes),
         ]
         output = self._write_zip_bundle(save_path, files)
         return {"status": "success", "output": output}
