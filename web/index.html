@@ -698,29 +698,36 @@
           <div class="card-title">Bundle 2 — NX Scripts</div>
           <div class="card-body templates-card-body">
             <div class="templates-copy">
-              <div class="templates-lead">Includes the starter parts CSV plus both NX screenshot journals. The vehicle-level script can be customized before download.</div>
+              <div class="templates-lead">Download only the NX screenshot script you need, together with the starter parts CSV. Vehicle-level export can be customized before download.</div>
               <div class="templates-list">
                 <div><strong>parts.csv</strong> — starter CSV for NX screenshot runs with the required <code>Part Identifier</code> column</div>
-                <div><strong>NX_screenshots_Component_level.py</strong> — direct download for component-level screenshots in NX</div>
-                <div><strong>NX_screenshots_Vehicle_level.py</strong> — optionally customized with your vehicle-level reference part identifier</div>
+                <div><strong>NX_screenshots_Component_level.py</strong> — component-level screenshots in NX</div>
+                <div><strong>NX_screenshots_Vehicle_level.py</strong> — vehicle-level screenshots customized with your reference assembly description when needed</div>
               </div>
             </div>
 
             <div class="card inset-card">
-              <div class="card-title">Vehicle-Level Script Customization</div>
+              <div class="card-title">NX Script Selection</div>
               <div class="card-body">
                 <div class="field">
-                  <label>Vehicle reference part number  <span class="field-hint">(optional)</span></label>
+                  <label>Script Type</label>
+                  <select id="templates-script-type">
+                    <option value="component" selected>Component Level</option>
+                    <option value="vehicle">Vehicle Level</option>
+                  </select>
+                </div>
+                <div class="field" id="templates-vehicle-field" style="display:none;">
+                  <label>Vehicle assembly description  <span class="field-hint">(optional)</span></label>
                   <input type="text" id="templates-vehicle-part" placeholder="Example: 4660_DIT_P42S_SUBASM">
                 </div>
-                <div class="templates-note">
-                  If provided, the downloaded vehicle-level script will replace the default reference identifier in the script. If left blank, the script is downloaded unchanged.
+                <div class="templates-note" id="templates-vehicle-note" style="display:none;">
+                  If provided, the downloaded vehicle-level script will use this assembly description as the always-show reference identifier. If left blank, the vehicle script keeps its default.
                 </div>
               </div>
             </div>
 
             <div class="action-bar templates-actions">
-              <button class="btn btn-primary" type="button" onclick="downloadNxScriptsBundle()">Download NX Scripts Bundle</button>
+              <button class="btn btn-primary" type="button" onclick="downloadNxScriptsBundle()">Download Selected NX Script Bundle</button>
             </div>
           </div>
         </div>

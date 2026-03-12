@@ -161,6 +161,28 @@ class API:
             count=1,
         )
 
+    def _render_nx_script_text(self, script_type: str, vehicle_part_identifier: str = "") -> tuple[str, bytes]:
+        profile_name = "vehicle" if script_type == "vehicle" else "component"
+        script_name = (
+            "NX_screenshots_Vehicle_level.py"
+            if profile_name == "vehicle"
+            else "NX_screenshots_Component_level.py"
+        )
+
+        unified_text = self._read_resource_bytes(
+            "NX_CAD_related/NX_screenshots_unified.py"
+        ).decode("utf-8")
+
+        overrides = {}
+        if profile_name == "vehicle" and vehicle_part_identifier.strip():
+            overrides["always_show_identifier"] = vehicle_part_identifier.strip()
+
+        launcher = (
+            "\n\nif __name__ == \"__main__\":\n"
+            f"    main(profile_name={json.dumps(profile_name)}, overrides={json.dumps(overrides)})\n"
+        )
+        return script_name, (unified_text + launcher).encode("utf-8")
+
     def export_templates_bundle(self):
         save_path = self.save_file("templates_and_models_bundle.zip")
         if not save_path:
@@ -173,23 +195,22 @@ class API:
         output = self._write_zip_bundle(save_path, files)
         return {"status": "success", "output": output}
 
-    def export_nx_scripts_bundle(self, vehicle_part_identifier: str = ""):
-        save_path = self.save_file("nx_scripts_bundle.zip")
+    def export_nx_scripts_bundle(self, script_type: str = "component", vehicle_part_identifier: str = ""):
+        bundle_name = (
+            "nx_vehicle_level_bundle.zip" if script_type == "vehicle" else "nx_component_level_bundle.zip"
+        )
+        save_path = self.save_file(bundle_name)
         if not save_path:
             return {"status": "cancelled"}
 
-        vehicle_text = self._read_resource_bytes(
-            "NX_CAD_related/NX_screenshots_Vehicle_level.py"
-        ).decode("utf-8")
-        vehicle_text = self._customize_vehicle_script(vehicle_text, vehicle_part_identifier)
+        script_name, script_bytes = self._render_nx_script_text(
+            script_type,
+            vehicle_part_identifier=vehicle_part_identifier,
+        )
 
         files = [
             ("parts.csv", self._read_resource_bytes("parts.csv")),
-            (
-                "NX_screenshots_Component_level.py",
-                self._read_resource_bytes("NX_CAD_related/NX_screenshots_Component_level.py"),
-            ),
-            ("NX_screenshots_Vehicle_level.py", vehicle_text.encode("utf-8")),
+            (script_name, script_bytes),
         ]
         output = self._write_zip_bundle(save_path, files)
         return {"status": "success", "output": output}
