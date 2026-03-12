@@ -698,9 +698,9 @@
           <div class="card-title">Bundle 2 — NX Scripts</div>
           <div class="card-body templates-card-body">
             <div class="templates-copy">
-              <div class="templates-lead">Download only the NX screenshot script you need, together with the starter parts CSV. Vehicle-level export can be customized before download.</div>
+              <div class="templates-lead">Download only the NX screenshot script you need. Before export, select the exact <code>model_parts_list.xlsx</code> workbook used to create the slides, and the app will generate the required <code>parts.csv</code> from its <code>Part Number</code> column.</div>
               <div class="templates-list">
-                <div><strong>parts.csv</strong> — starter CSV for NX screenshot runs with the required <code>Part Identifier</code> column</div>
+                <div><strong>parts.csv</strong> — generated automatically from the selected workbook with the required <code>Part Identifier</code> header</div>
                 <div><strong>NX_screenshots_Component_level.py</strong> — component-level screenshots in NX</div>
                 <div><strong>NX_screenshots_Vehicle_level.py</strong> — vehicle-level screenshots customized with your reference assembly description when needed</div>
               </div>
@@ -709,6 +709,16 @@
             <div class="card inset-card">
               <div class="card-title">NX Script Selection</div>
               <div class="card-body">
+                <div class="file-row">
+                  <div class="field" style="flex:1">
+                    <label>Parts list workbook used for slides</label>
+                    <input type="text" id="templates-parts-workbook" readonly placeholder="Select model_parts_list.xlsx with a Part Number column…">
+                  </div>
+                  <button class="btn btn-browse" type="button" onclick="browseFile('templates-parts-workbook',['Excel Files (*.xlsx;*.xls)','All files (*.*)'])">Browse</button>
+                </div>
+                <div class="templates-note mt-2">
+                  The selected workbook must contain a <code>Part Number</code> column. The bundle will include a generated <code>parts.csv</code> based on that column.
+                </div>
                 <div class="field">
                   <label>Script Type</label>
                   <select id="templates-script-type">
