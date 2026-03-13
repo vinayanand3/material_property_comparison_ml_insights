@@ -290,7 +290,7 @@ class API:
 
         launcher = (
             "\n\nif __name__ == \"__main__\":\n"
-            f"    main(profile_name={json.dumps(profile_name)}, overrides={json.dumps(runtime_overrides)})\n"
+            f"    main(profile_name={profile_name!r}, overrides={runtime_overrides!r})\n"
         )
         return script_name, (unified_text + launcher).encode("utf-8")
 
