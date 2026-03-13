@@ -11,8 +11,12 @@
       --navy-950: #06101f;
       --navy-900: #0d1830;
       --navy-700: #193768;
+      --cyan-500: #06b6d4;
+      --cyan-100: #cffafe;
       --blue-600: #2563eb;
       --blue-100: #dbeafe;
+      --indigo-500: #6366f1;
+      --indigo-100: #e0e7ff;
       --emerald-600: #059669;
       --emerald-100: #d1fae5;
       --amber-600: #d97706;
@@ -38,7 +42,10 @@
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 180px, var(--bg) 100%);
+      background:
+        radial-gradient(circle at top right, rgba(99,102,241,.10), transparent 24%),
+        radial-gradient(circle at top left, rgba(6,182,212,.10), transparent 28%),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 180px, var(--bg) 100%);
       color: var(--slate-800);
       line-height: 1.7;
       font-size: 16px;
@@ -87,7 +94,7 @@
       max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.3fr .9fr;
+      grid-template-columns: 1fr;
       gap: 1.6rem;
       align-items: end;
     }
@@ -101,41 +108,30 @@
     }
 
     .hero p {
-      color: #cbd5e1;
+      color: #e2e8f0;
       max-width: 760px;
       font-size: 1.05rem;
+      text-shadow: 0 1px 12px rgba(2, 6, 23, .28);
     }
 
-    .hero-card {
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 20px;
-      padding: 1.25rem 1.35rem;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
-    }
-
-    .hero-card h3 {
-      font-size: .9rem;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: #bfdbfe;
-      margin-bottom: .7rem;
-    }
-
-    .hero-card ul {
-      list-style: none;
+    .hero-pills {
       display: flex;
-      flex-direction: column;
-      gap: .45rem;
-      color: #e2e8f0;
-      font-size: .94rem;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-top: 1.2rem;
     }
 
-    .hero-card li::before {
-      content: "• ";
-      color: #60a5fa;
-      font-weight: 900;
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: .34rem .82rem;
+      font-size: .82rem;
+      font-weight: 700;
     }
 
     .page {
@@ -189,8 +185,89 @@
       box-shadow: var(--shadow);
     }
 
+    .cards {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.2rem;
+    }
+
     .card {
-      padding: 1.35rem 1.45rem;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 1.6rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07), 0 6px 20px rgba(0,0,0,.06);
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(0,0,0,.1);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .ci-blue { background: var(--blue-100); color: var(--blue-600); }
+    .ci-teal { background: var(--cyan-100); color: var(--cyan-500); }
+    .ci-amber { background: var(--amber-100); color: var(--amber-600); }
+    .ci-rose { background: var(--rose-100); color: var(--rose-600); }
+    .ci-green { background: var(--emerald-100); color: var(--emerald-600); }
+    .ci-indigo { background: var(--indigo-100); color: var(--indigo-500); }
+    .ci-violet { background: var(--indigo-100); color: var(--indigo-500); }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.2rem;
+    }
+
+    .shell-block {
+      margin-top: .8rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #0f172a;
+      box-shadow: 0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .shell-head {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .6rem .9rem;
+    }
+
+    .shell-block pre {
+      background: #020617;
+      color: #e2e8f0;
+      padding: .95rem 1rem;
+      overflow-x: auto;
+      font-size: .86rem;
+      line-height: 1.7;
+      white-space: pre;
+    }
+
+    .shell-block code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .grid-2,
@@ -216,8 +293,9 @@
       border-radius: 999px;
       font-size: .8rem;
       font-weight: 700;
-      background: var(--slate-100);
-      color: var(--slate-700);
+      background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
+      color: var(--navy-700);
+      border: 1px solid #c7d2fe;
     }
 
     .workflow {
@@ -252,6 +330,32 @@
       border-radius: 14px;
       overflow-x: auto;
       line-height: 1.75;
+      white-space: pre;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.1rem;
+    }
+
+    .folder-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 1rem 1.05rem;
+      box-shadow: var(--shadow);
+    }
+
+    .folder-card h3 {
+      font-size: .98rem;
+      margin-bottom: .35rem;
+    }
+
+    .folder-card p {
+      font-size: .92rem;
+      color: var(--slate-600);
     }
 
     .step-list {
@@ -297,10 +401,10 @@
       margin-bottom: .2rem;
     }
 
-    .info { background: #eff6ff; border-left: 4px solid var(--blue-600); }
-    .tip { background: #f0fdf4; border-left: 4px solid var(--emerald-600); }
-    .warn { background: #fffbeb; border-left: 4px solid var(--amber-600); }
-    .danger { background: #fff1f2; border-left: 4px solid var(--rose-600); }
+    .info { background: linear-gradient(135deg, #eff6ff 0%, #f5faff 100%); border-left: 4px solid var(--blue-600); }
+    .tip { background: linear-gradient(135deg, #f0fdf4 0%, #f6fff9 100%); border-left: 4px solid var(--emerald-600); }
+    .warn { background: linear-gradient(135deg, #fffbeb 0%, #fffaf0 100%); border-left: 4px solid var(--amber-600); }
+    .danger { background: linear-gradient(135deg, #fff1f2 0%, #fff7f8 100%); border-left: 4px solid var(--rose-600); }
 
     .feature-list,
     .check-list {
@@ -330,6 +434,132 @@
       margin-top: 1.2rem;
     }
 
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .tab-mock {
+      margin-top: 1.3rem;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--slate-200);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-mock-bar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: linear-gradient(135deg, #07162b 0%, #12325d 55%, #1d4e89 100%);
+    }
+
+    .tab-mock-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      padding: 1rem .95rem;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-wrap: balance;
+      min-height: 72px;
+      border-right: 1px solid rgba(255,255,255,.08);
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .tab-mock-btn:hover {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+    }
+
+    .tab-mock-btn.active {
+      background: linear-gradient(180deg, rgba(96,165,250,.26) 0%, rgba(59,130,246,.18) 100%);
+      color: #fff;
+      box-shadow: inset 0 -4px 0 #7dd3fc;
+    }
+
+    .tab-mock-panel {
+      display: none;
+      padding: 1.45rem 1.45rem;
+      background:
+        radial-gradient(circle at top right, rgba(99,102,241,.06), transparent 24%),
+        linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .tab-mock-panel.active {
+      display: block;
+    }
+
+    .tab-mock-panel p {
+      color: var(--slate-600);
+      margin-bottom: .9rem;
+    }
+
+    .tab-mock-panel ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+    }
+
+    .tab-mock-panel li {
+      color: var(--slate-700);
+    }
+
+    .tab-mock-panel li::before {
+      content: "•";
+      color: var(--cyan-500);
+      font-weight: 900;
+      margin-right: .5rem;
+    }
+
+    .tab-mock-panel h3 {
+      color: var(--navy-900);
+      margin-bottom: .45rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .score-box {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .score-box-head {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: .9rem 1.4rem;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .85rem 1.4rem;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .score-row:last-child { border-bottom: none; }
+    .score-label { flex: 1; font-weight: 600; font-size: .9rem; }
+    .score-desc { color: var(--slate-500); font-size: .82rem; flex: 2; }
+    .score-weight {
+      font-weight: 800;
+      font-size: .82rem;
+      border-radius: 6px;
+      padding: .2rem .55rem;
+      white-space: nowrap;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -353,7 +583,7 @@
 
     tr:last-child td { border-bottom: none; }
 
-    code {
+    :not(pre) > code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: .92em;
       background: var(--slate-50);
@@ -361,6 +591,80 @@
       border-radius: 8px;
       padding: .08rem .36rem;
     }
+
+    .hero :not(pre) > code {
+      background: rgba(255,255,255,.92);
+      border-color: rgba(255,255,255,.72);
+      color: #0f172a;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, .14);
+    }
+
+    .disclosure {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .disclosure summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.2rem 1.4rem;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--slate-800);
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .disclosure summary::-webkit-details-marker { display: none; }
+
+    .disclosure summary::after {
+      content: "Expand";
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--blue-600);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .disclosure[open] summary::after { content: "Collapse"; }
+
+    .disclosure-body {
+      padding: 1.4rem;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .step-body h4 { font-size: .97rem; font-weight: 700; }
+    .step-body p { font-size: .88rem; color: var(--slate-500); margin-top: .2rem; }
+
+    .mini-note {
+      font-size: .85rem;
+      color: var(--slate-500);
+      margin-top: .5rem;
+    }
+
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.8rem; }
+    .mb-3 { margin-bottom: 1.8rem; }
 
     .footer {
       margin-top: 1rem;
@@ -373,8 +677,25 @@
     @media (max-width: 920px) {
       .hero-inner,
       .grid-2,
-      .grid-3 {
+      .grid-3,
+      .folder-grid,
+      .setup-grid {
         grid-template-columns: 1fr;
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-mock-bar {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .tab-mock-btn {
+        min-height: 64px;
+        min-width: 190px;
+        white-space: normal;
       }
     }
 
@@ -390,11 +711,16 @@
     <a class="brand" href="#top">Materials Engineering Guide</a>
     <div class="spacer"></div>
     <a href="#overview">Overview</a>
+    <a href="#start">Getting Started</a>
+    <a href="#data">Data</a>
+    <a href="#scoring">Results</a>
     <a href="#workflow">Workflow</a>
     <a href="#folders">Folder Structure</a>
     <a href="#steps">Step by Step</a>
     <a href="#tabs">Tabs</a>
     <a href="#tips">Tips</a>
+    <a href="#dev">Dev Setup</a>
+    <a href="#build">Build Executable</a>
   </nav>
 
   <header class="hero" id="top">
@@ -406,6 +732,12 @@
           and one recommended end-to-end flow: create templates, generate analysis outputs,
           prepare CAD screenshots, and then build the final presentation.
         </p>
+        <div class="hero-pills">
+          <span class="hero-pill">📊 Mechanical Properties</span>
+          <span class="hero-pill">🧪 Chemistry Analysis</span>
+          <span class="hero-pill">🖼 CAD Screenshot Automation</span>
+          <span class="hero-pill">📑 PowerPoint Build Workflow</span>
+        </div>
         <div class="workflow">
           <span class="workflow-step">Templates &amp; Scripts</span>
           <span class="workflow-arrow">→</span>
@@ -418,55 +750,49 @@
           <span class="workflow-step">Copy Boxplots and CAD</span>
         </div>
       </div>
-
-      <div class="hero-card">
-        <h3>What Changed</h3>
-        <ul>
-          <li>The app opens on <code>Templates &amp; Scripts</code> by default.</li>
-          <li>The active project root stays visible in the top header.</li>
-          <li>The header includes <code>Open</code> and <code>Reset</code> actions for the project root.</li>
-          <li>Most repeated project-root browse steps have been removed.</li>
-        </ul>
-      </div>
     </div>
   </header>
 
   <main class="page">
     <section id="overview">
       <div class="eyebrow">Overview</div>
-      <h2>The recommended way to use the app</h2>
+      <h2>One tool, six powerful features</h2>
       <p class="lead">
-        The current UI is designed around one canonical project folder named <code>material_comparision</code>.
-        Once you create that folder from the app, the rest of the workflow is meant to reuse it automatically.
+        This desktop application helps materials and manufacturing teams compare process routes, generate
+        mechanical and chemistry visuals, prepare CAD screenshots, and assemble PowerPoint reporting outputs
+        with much less manual file handling.
       </p>
 
-      <div class="grid-3">
+      <div class="cards">
         <div class="card">
-          <h3>1. Start with templates</h3>
-          <p>Create the centralized project structure and download the starter files into the correct folders.</p>
-          <div class="pill-row">
-            <span class="pill">Project scaffold</span>
-            <span class="pill">Template PPTX</span>
-            <span class="pill">Model parts list</span>
-          </div>
+          <div class="card-icon ci-blue">📊</div>
+          <h3>Mechanical Properties</h3>
+          <p>Score process paths against YP, TS, and El requirements, then generate ranking CSVs, summary tables, boxplots, and line graphs.</p>
         </div>
         <div class="card">
-          <h3>2. Generate analysis outputs</h3>
-          <p>Use Mechanical and Chemistry to produce ranking files, boxplots, summary images, and comparison charts.</p>
-          <div class="pill-row">
-            <span class="pill">03_Mechanical</span>
-            <span class="pill">Charts</span>
-            <span class="pill">Summaries</span>
-          </div>
+          <div class="card-icon ci-teal">🧪</div>
+          <h3>Chemistry Analysis</h3>
+          <p>Visualize chemistry variation across processes, generate chemistry boxplots, create stat-line charts, and save summary images.</p>
         </div>
         <div class="card">
-          <h3>3. Build the final presentation</h3>
-          <p>Once your CAD screenshots and boxplots are ready, assemble the final PowerPoint in one step.</p>
-          <div class="pill-row">
-            <span class="pill">CAD screenshots</span>
-            <span class="pill">Boxplots</span>
-            <span class="pill">04_Output</span>
-          </div>
+          <div class="card-icon ci-indigo">📋</div>
+          <h3>Excel to Slides</h3>
+          <p>Fill the PowerPoint table content from the project workbook without manual copy-paste between Excel and PowerPoint.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon ci-rose">🖼</div>
+          <h3>CAD Images to Slides</h3>
+          <p>Match NX screenshots to slide part numbers and insert ISO, LH, and RH images into the correct placeholders automatically.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon ci-green">📈</div>
+          <h3>Boxplots to Slides</h3>
+          <p>Insert generated boxplots and summary images into slides using the folder and table conventions expected by the app.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon ci-amber">🚀</div>
+          <h3>Centralized Final Build</h3>
+          <p>Use one active project root to combine CAD screenshots and boxplots into a final presentation saved under <code>04_Output</code>.</p>
         </div>
       </div>
 
@@ -475,6 +801,144 @@
         The active project root shown in the top header is the source of truth for the simplified workflow.
         If the wrong project is active, use the header <code>Open</code> button to verify it or <code>Reset</code>
         to clear it before continuing.
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="eyebrow">Getting Started</div>
+      <h2>How to launch this application</h2>
+      <p class="lead">
+        Most users only need the packaged application. Developers can also run the app directly from source and build a new executable later.
+      </p>
+
+      <div class="setup-grid">
+        <div class="card">
+          <h3>End users</h3>
+          <ul class="check-list">
+            <li>Open <code>MaterialsEngineering.exe</code> on Windows if you have the packaged build.</li>
+            <li>Use the application directly without Python setup.</li>
+            <li>Follow the centralized workflow starting from <code>Templates &amp; Scripts</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Developers</h3>
+          <ul class="check-list">
+            <li>Use the source-code workflow if you want to inspect or improve the UI and backend logic.</li>
+            <li>Jump to <a href="#dev">Dev Setup</a> to run from source.</li>
+            <li>Jump to <a href="#build">Build Executable</a> to package a distributable build.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="eyebrow">Preparing Your Files</div>
+      <h2>What data do you need?</h2>
+      <p class="lead">
+        Mechanical and Chemistry workflows use Excel files as source data. Each manufacturing process path is typically one <code>.xlsx</code> file.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Mechanical Properties files</h3>
+          <p class="lead" style="font-size:.92rem;margin-bottom:1rem;max-width:none;">Each row is one test specimen. Common accepted column names include:</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Property</th><th>Accepted column names</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Thickness</strong></td><td>Thickness (mm), Thickness, Gauge, Thk</td></tr>
+                <tr><td><strong>Yield Strength</strong></td><td>YP (MPa), Yield Strength, Yield, YS</td></tr>
+                <tr><td><strong>Tensile Strength</strong></td><td>TS (MPa), Tensile Strength, Ultimate Tensile, UTS</td></tr>
+                <tr><td><strong>Elongation</strong></td><td>El %, Elongation, El, Elong</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Chemistry files</h3>
+          <p class="lead" style="font-size:.92rem;margin-bottom:1rem;max-width:none;">Each row is one heat or sample. Chemistry columns should be lowercase:</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Element</th><th>Column name</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Carbon</strong></td><td>c</td></tr>
+                <tr><td><strong>Silicon</strong></td><td>si</td></tr>
+                <tr><td><strong>Manganese</strong></td><td>mn</td></tr>
+                <tr><td><strong>Phosphorus</strong></td><td>p</td></tr>
+                <tr><td><strong>Sulfur</strong></td><td>s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout info">
+            <strong>Carbon Equivalent</strong>
+            Ceq is calculated automatically. You do not need to supply a separate Ceq column.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <strong>The baseline / reference file convention</strong>
+        Add a <code>^</code> symbol to your current-production baseline file name, for example <code>^SP121B_Current.xlsx</code>.
+        That baseline is fixed at <strong>Quality Index = 100</strong>, and all other processes are scored relative to it.
+        If no caret file is present, processes are scored independently.
+      </div>
+
+      <div class="shell-block">
+        <div class="shell-head">Example input folder layout</div>
+        <pre><code>data/
+  ^SP121B_Current.xlsx
+  SP121B_TrialA.xlsx
+  SP121B_TrialB.xlsx
+  SP121B_TrialC.xlsx</code></pre>
+      </div>
+    </section>
+
+    <section id="scoring">
+      <div class="eyebrow">Understanding Results</div>
+      <h2>How is the Quality Index calculated?</h2>
+      <p class="lead">
+        The Quality Index is a scaled version of the Process Score that summarizes how well a process performs
+        against your specifications. When a caret-marked baseline file is present, that baseline is fixed at 100
+        and stronger trials can score above 100.
+      </p>
+
+      <div class="score-box mb-3">
+        <div class="score-box-head">Quality Index = Process Score × 100 · Baseline fixed at 100 when a caret file is present</div>
+        <div class="score-row">
+          <div class="score-label">1. In-Spec Rate</div>
+          <div class="score-desc">What fraction of test specimens fall within your specification limits?</div>
+          <div class="score-weight" style="background:#dbeafe;color:#1d4ed8;">60% of score</div>
+        </div>
+        <div class="score-row">
+          <div class="score-label">2. Centering Score</div>
+          <div class="score-desc">How close is the median value to the center of the specification window?</div>
+          <div class="score-weight" style="background:#ede9fe;color:#5b21b6;">30% of score</div>
+        </div>
+        <div class="score-row">
+          <div class="score-label">3. Stability Score</div>
+          <div class="score-desc">How tight is the spread of the data relative to the width of the specification?</div>
+          <div class="score-weight" style="background:#ccfbf1;color:#0f766e;">10% of score</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="callout info">
+          <strong>One-sided specifications</strong>
+          If you only enter a lower or upper limit for a property, the centering and stability scores cannot be calculated.
+          The app automatically shifts the full weight to the in-spec rate for that property.
+        </div>
+        <div class="callout tip">
+          <strong>When you use a baseline (^ file)</strong>
+          The baseline process is always set to Quality Index = 100. A score of 110 means the process is 10% better
+          than the baseline; a score of 85 means it is 15% worse.
+        </div>
+      </div>
+
+      <div class="callout warn mt-2">
+        <strong>Property contribution defaults</strong>
+        By default, Yield Strength, Tensile Strength, and Elongation contribute equally to the final Process Score,
+        and term-level scoring defaults are 60% in-spec rate, 30% centering, and 10% stability.
       </div>
     </section>
 
@@ -590,6 +1054,25 @@
 │   └── ...
 └── 04_Output/
     └── presentation_YYYYMMDD_HHMMSS.pptx</div>
+
+      <div class="folder-grid">
+        <div class="folder-card">
+          <h3><code>01_Template</code></h3>
+          <p>Starting inputs for the project: the working PowerPoint template and the model parts workbook.</p>
+        </div>
+        <div class="folder-card">
+          <h3><code>02_CAD</code></h3>
+          <p>NX script files, <code>parts.csv</code>, screenshot summary CSV, and the structured CAD screenshot folders used by presentation automation.</p>
+        </div>
+        <div class="folder-card">
+          <h3><code>03_Mechanical</code></h3>
+          <p>Mechanical boxplots, process ranking CSVs, and summary images grouped by grade, current process, and thickness range.</p>
+        </div>
+        <div class="folder-card">
+          <h3><code>04_Output</code></h3>
+          <p>Final generated presentations, saved with timestamps so multiple builds can coexist safely.</p>
+        </div>
+      </div>
 
       <div class="table-wrap">
         <table>
@@ -729,6 +1212,95 @@
         The current sidebar order is intentional. Start in Templates, then move through analysis, then presentation tools.
       </p>
 
+      <div class="tab-mock">
+        <div class="tab-mock-bar">
+          <button class="tab-mock-btn active" type="button" data-guide-tab="templates">Templates &amp; Scripts</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="excel">Excel to Slides</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="mechanical">Mechanical</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="chemistry">Chemistry</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="build">Copy Boxplots and CAD</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="boxplots">Copy Boxplots</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="cad">Copy CAD</button>
+        </div>
+
+        <div class="tab-mock-panel active" data-guide-panel="templates">
+          <h3>Templates &amp; Scripts</h3>
+          <p>This is the starting point for the centralized workflow and the default landing tab when the app opens.</p>
+          <ul>
+            <li>Create the <code>material_comparision</code> project scaffold.</li>
+            <li>Seed <code>01_Template/template.pptx</code> and <code>01_Template/model_parts_list.xlsx</code>.</li>
+            <li>Write the NX script and <code>parts.csv</code> directly into <code>02_CAD/</code>.</li>
+            <li>Reuse the project root automatically in downstream tabs.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="excel">
+          <h3>Excel to Slides</h3>
+          <p>This tab uses the active project root and removes the old file-picker flow.</p>
+          <ul>
+            <li>Prompts you to confirm whether the parts list workbook is up to date.</li>
+            <li>Uses <code>01_Template/model_parts_list.xlsx</code> as the Excel source.</li>
+            <li>Uses <code>01_Template/template.pptx</code> as the PowerPoint target.</li>
+            <li>Provides a fast way to open the workbook if you still need to edit it.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="mechanical">
+          <h3>Mechanical</h3>
+          <p>This tab still lets you choose the source Excel folder manually, but it centralizes the output side.</p>
+          <ul>
+            <li>Generates boxplots, ranking CSVs, detail CSVs, and summary images.</li>
+            <li>Writes outputs under <code>03_Mechanical/&lt;Grade&gt;_&lt;Current&gt;_&lt;ThicknessRange&gt;</code>.</li>
+            <li>Supports both boxplot generation and line-graph generation.</li>
+            <li>Feeds the final build step with the boxplots used in the presentation.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="chemistry">
+          <h3>Chemistry</h3>
+          <p>This tab focuses on chemistry comparisons and retains a manual source-folder selection flow.</p>
+          <ul>
+            <li>Current card order is input folder, reference values, then plot size.</li>
+            <li>Generates chemistry boxplots across process paths.</li>
+            <li>Generates stat-line plots when reference values are provided.</li>
+            <li>Generates a chemistry summary table image when needed.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="build">
+          <h3>Copy Boxplots and CAD</h3>
+          <p>This is the preferred final assembly step in the simplified workflow.</p>
+          <ul>
+            <li>Uses the active project root shown in the top header.</li>
+            <li>Reads CAD screenshots from <code>02_CAD/NX screenshots structured/</code>.</li>
+            <li>Reads boxplots from <code>03_Mechanical/</code>.</li>
+            <li>Writes the finished PowerPoint into <code>04_Output/</code>.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="boxplots">
+          <h3>Copy Boxplots</h3>
+          <p>This is the boxplots-only insertion tool and is mainly useful for isolated checks.</p>
+          <ul>
+            <li>Lets you pick a PPTX manually.</li>
+            <li>Lets you point to a Mechanical root folder or a parent folder above multiple grade folders.</li>
+            <li>Searches recursively for valid Mechanical output combinations.</li>
+            <li>Useful when you want to validate the boxplots step without CAD insertion.</li>
+          </ul>
+        </div>
+
+        <div class="tab-mock-panel" data-guide-panel="cad">
+          <h3>Copy CAD</h3>
+          <p>This is the CAD-only insertion tool and remains useful when validating placeholder mapping.</p>
+          <ul>
+            <li>Lets you pick a PPTX manually.</li>
+            <li>Lets you point to a CAD image folder manually.</li>
+            <li>Supports the structured screenshot lookup used by the centralized flow.</li>
+            <li>Useful for troubleshooting CAD image placement separately from boxplots.</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -826,11 +1398,262 @@
         is missing, the final build step cannot complete successfully.
       </div>
     </section>
+
+    <section id="dev">
+      <div class="eyebrow">Developer Setup</div>
+      <h2>Dev Setup</h2>
+      <p class="lead">
+        Use this workflow if you want to run the application from source, inspect the code, or improve the UI and logic in the future.
+      </p>
+
+      <details class="disclosure">
+        <summary>Show developer setup instructions</summary>
+        <div class="disclosure-body">
+          <div class="card mb-3">
+            <div class="card-icon ci-blue">🧰</div>
+            <h3>Prerequisites</h3>
+            <ul class="check-list mt-1">
+              <li>Python 3 installed</li>
+              <li>Recommended build reference environment: Python 3.13.x</li>
+              <li>Git installed and available in your terminal</li>
+              <li>Microsoft Edge WebView2 runtime on Windows</li>
+            </ul>
+          </div>
+
+          <div class="setup-grid">
+            <div class="card">
+              <h3>Environment setup</h3>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <h4>Create a virtual environment</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Shell</div>
+                      <pre><code>python3 -m venv .venv</code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <h4>Activate it</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Windows PowerShell</div>
+                      <pre><code>.venv\Scripts\Activate.ps1</code></pre>
+                    </div>
+                    <div class="shell-block">
+                      <div class="shell-head">Windows Command Prompt</div>
+                      <pre><code>.venv\Scripts\activate</code></pre>
+                    </div>
+                    <div class="shell-block">
+                      <div class="shell-head">macOS / Linux</div>
+                      <pre><code>source .venv/bin/activate</code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <h4>Install dependencies</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Shell</div>
+                      <pre><code>pip install -r logic/requirements.txt</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Run the app</h3>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <h4>Activate the virtual environment</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Shell</div>
+                      <pre><code>source .venv/bin/activate</code></pre>
+                    </div>
+                    <div class="mini-note">On Windows use <code>.venv\Scripts\activate</code> instead.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <h4>Confirm you are in the project folder</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Shell</div>
+                      <pre><code>pwd
+ls</code></pre>
+                    </div>
+                    <div class="mini-note">You should see <code>app.py</code>, <code>api.py</code>, <code>web/</code>, and <code>logic/</code>.</div>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <h4>Start the application</h4>
+                    <div class="shell-block">
+                      <div class="shell-head">Shell</div>
+                      <pre><code>python app.py</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout tip mt-3">
+            <strong>Day-to-day workflow</strong>
+            Keep the virtual environment activated while you work, rerun <code>python app.py</code> after frontend or Python bridge changes, and use test files to validate each workflow.
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="build">
+      <div class="eyebrow">Packaging</div>
+      <h2>Build Executable</h2>
+      <p class="lead">
+        After the development environment is working, you can package the application into a distributable executable.
+      </p>
+
+      <details class="disclosure">
+        <summary>Show build and packaging instructions</summary>
+        <div class="disclosure-body">
+          <div class="card mb-3">
+            <div class="card-icon ci-amber">📦</div>
+            <h3>Prerequisites</h3>
+            <ul class="check-list mt-1">
+              <li>Dev Setup completed successfully</li>
+              <li>PyInstaller <code>6.11.1</code> installed into the same virtual environment</li>
+              <li>Build on the same OS you plan to distribute to</li>
+            </ul>
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>Install PyInstaller inside the virtual environment</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>pip install --force-reinstall pyinstaller==6.11.1 pyinstaller-hooks-contrib</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>Confirm the correct working directory</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Shell</div>
+                  <pre><code>pwd
+ls</code></pre>
+                </div>
+                <div class="mini-note">Build from the folder that contains <code>app.py</code>.</div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>Run the exact PyInstaller command for your OS</h4>
+                <div class="shell-block">
+                  <div class="shell-head">Windows</div>
+                  <pre><code>python -m PyInstaller --onefile --noconsole app.py `
+  --icon "assets/materials_engineering_icon.ico" `
+  --add-data "web;web" `
+  --add-data "logic;logic" `
+  --add-data "template.pptx;." `
+  --add-data "model_parts_list.xlsx;." `
+  --add-data "parts.csv;." `
+  --add-data "NX_CAD_related;NX_CAD_related" `
+  --add-data "USER_GUIDE.html;." `
+  --hidden-import "numpy._core._exceptions" `
+  --collect-submodules "numpy" `
+  --collect-submodules "pandas" `
+  --name "MaterialsEngineering"</code></pre>
+                </div>
+                <div class="shell-block">
+                  <div class="shell-head">macOS / Linux</div>
+                  <pre><code>python -m PyInstaller --onefile --noconsole app.py \
+  --icon "assets/materials_engineering_icon.ico" \
+  --add-data "web:web" \
+  --add-data "logic:logic" \
+  --add-data "template.pptx:." \
+  --add-data "model_parts_list.xlsx:." \
+  --add-data "parts.csv:." \
+  --add-data "NX_CAD_related:NX_CAD_related" \
+  --add-data "USER_GUIDE.html:." \
+  --hidden-import "numpy._core._exceptions" \
+  --collect-submodules "numpy" \
+  --collect-submodules "pandas" \
+  --name "MaterialsEngineering"</code></pre>
+                </div>
+                <div class="mini-note"><code>--onefile</code> creates a single app, <code>--noconsole</code> suppresses the terminal window, and the <code>--add-data</code> flags bundle frontend assets, logic modules, templates, NX scripts, and the guide.</div>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <h4>Check build success</h4>
+                <p>PyInstaller generates <code>build/</code> and <code>dist/</code>. A successful run finishes without a traceback and leaves the packaged application under <code>dist/</code>.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-body">
+                <h4>Locate the packaged output</h4>
+                <p>On Windows, look for <code>dist/MaterialsEngineering.exe</code>. On macOS/Linux, look for <code>dist/MaterialsEngineering</code>.</p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-num">6</div>
+              <div class="step-body">
+                <h4>Test on a clean machine</h4>
+                <p>Copy the packaged application to another machine and confirm the window opens, file dialogs work, and the main workflows run successfully.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout warn mt-3">
+            <strong>Common gotchas</strong>
+            Windows Defender can occasionally flag fresh unsigned binaries, one-file builds can be slower on first launch while they unpack, and every code/UI change requires a rebuild.
+          </div>
+        </div>
+      </details>
+    </section>
   </main>
 
   <div class="footer">
     Materials Engineering · Property Comparison Suite<br />
     Simplified centralized workflow guide for the current desktop UI.
   </div>
+  <script>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('[data-guide-tab]'));
+      const panels = Array.from(document.querySelectorAll('[data-guide-panel]'));
+
+      function activateGuideTab(name) {
+        buttons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.guideTab === name);
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.guidePanel === name);
+        });
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => activateGuideTab(button.dataset.guideTab));
+      });
+    })();
+  </script>
 </body>
 </html>
