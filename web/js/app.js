@@ -60,6 +60,7 @@
   const state = {
     activeTab: 'excel',
     projectRoot: '',
+    createProjectName: '',
     running: {
       excel: false,
       mechanical: false,
@@ -77,6 +78,30 @@
   function setValueIfPresent(id, value) {
     const el = byId(id);
     if (el) el.value = value || '';
+  }
+
+  function normalizeProjectName(value) {
+    return String(value || '')
+      .trim()
+      .replace(/[^A-Za-z0-9]+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .toLowerCase();
+  }
+
+  function syncCreateProjectUi() {
+    const normalized = normalizeProjectName(byId('project-name-input')?.value || '');
+    state.createProjectName = normalized;
+    const folderName = normalized ? `${normalized}_material_comparision` : 'project_name_material_comparision';
+    const createBtn = byId('create-project-btn');
+    if (createBtn) createBtn.disabled = !normalized;
+    [
+      byId('project-name-preview'),
+      byId('project-name-preview-inline'),
+      byId('project-scaffold-root-name'),
+    ].forEach((el) => {
+      if (el) el.textContent = folderName;
+    });
   }
 
   function persistProjectRoot(projectRoot) {
@@ -297,7 +322,7 @@
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const projectRoot = byId('excel-project-root')?.value?.trim() || '';
-      if (!projectRoot) throw new Error('Create the material_comparision project first.');
+      if (!projectRoot) throw new Error('Create the project first.');
       setRunning('excel', true, 'Starting...');
       setProgress('excel', 5);
       appendLog('excel', 'Dispatching Excel → PPT task...', 'info');
@@ -385,15 +410,17 @@
   async function createProjectFolder() {
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
+      const projectName = normalizeProjectName(byId('project-name-input')?.value || '');
+      if (!projectName) throw new Error('Enter a project name before creating the project.');
       const parentDir = await window.pywebview.api.browse_folder();
       if (!parentDir) return;
-      const result = await window.pywebview.api.create_project_folder(parentDir);
+      const result = await window.pywebview.api.create_project_folder(parentDir, projectName);
       if (result?.error) throw new Error(result.error);
       const projectRoot = result?.project_root || '';
       if (projectRoot) {
         setProjectRootAcrossUi(projectRoot);
       }
-      showToast('Project folder and template files created successfully.', 'success');
+      showToast(`Created ${result?.project_name || projectName}_material_comparision successfully.`, 'success');
     } catch (err) {
       showToast(`Could not create project folder and template files: ${fmtError(err)}`, 'error');
     }
@@ -450,7 +477,7 @@
   function confirmNxPartsReady() {
     const projectRoot = byId('nx-project-root')?.value?.trim() || '';
     if (!projectRoot) {
-      showToast('Create or choose the material_comparision project root first.', 'error');
+      showToast('Create or choose the active project root first.', 'error');
       return;
     }
     setNxPartsReady(true);
@@ -459,7 +486,7 @@
   async function openNxModelPartsList() {
     const projectRoot = byId('nx-project-root')?.value?.trim() || '';
     if (!projectRoot) {
-      showToast('Create the material_comparision project first.', 'error');
+      showToast('Create the project first.', 'error');
       return;
     }
     setNxPartsReady(false);
@@ -476,7 +503,7 @@
   async function confirmExcelProjectReady(isReady) {
     const projectRoot = byId('excel-project-root')?.value?.trim() || '';
     if (!projectRoot) {
-      showToast('Create the material_comparision project first.', 'error');
+      showToast('Create the project first.', 'error');
       return;
     }
     if (isReady) {
@@ -499,7 +526,7 @@
       const scriptType = byId('nx-script-type')?.value || 'component';
       const vehiclePart = byId('nx-vehicle-part')?.value?.trim() || '';
       const projectRoot = byId('nx-project-root')?.value?.trim() || '';
-      if (!projectRoot) throw new Error('Please select the material_comparision project root.');
+      if (!projectRoot) throw new Error('Please select the active project root.');
       const result = await window.pywebview.api.write_nx_bundle_into_project(projectRoot, scriptType, vehiclePart, '');
       if (result?.error) throw new Error(result.error);
       showToast('NX files written into the project successfully.', 'success');
@@ -592,7 +619,7 @@
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const projectRoot = byId('build-project-root')?.value?.trim() || '';
       const logLevel = byId('build-loglevel')?.value || 'INFO';
-      if (!projectRoot) throw new Error('Please select the material_comparision project root.');
+      if (!projectRoot) throw new Error('Please select the active project root.');
 
       setRunning('build', true, 'Building presentation...');
       setProgress('build', 5);
@@ -747,8 +774,18 @@
     });
   }
 
+  function wireNumberInputProtection() {
+    document.addEventListener('wheel', (event) => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLInputElement)) return;
+      if (active.type !== 'number') return;
+      event.preventDefault();
+    }, { passive: false });
+  }
+
   function initDefaults() {
     activateTab('templates');
+    syncCreateProjectUi();
     Object.keys(TAB_CONFIG).forEach((tab) => {
       setProgress(tab, 0);
       setStatus(tab, 'Ready');
@@ -800,8 +837,10 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     wireNavigation();
+    wireNumberInputProtection();
     wireConsoleResizers();
     exposeGlobals();
+    byId('project-name-input')?.addEventListener('input', syncCreateProjectUi);
     byId('nx-script-type')?.addEventListener('change', syncNxScriptUi);
     initDefaults();
   });

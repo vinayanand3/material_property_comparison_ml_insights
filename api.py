@@ -156,8 +156,20 @@ class API:
         return str(dest)
 
     @staticmethod
-    def _project_root(parent_dir: Union[str, Path]) -> Path:
-        return Path(parent_dir) / PROJECT_ROOT_NAME
+    def _normalize_project_name(project_name: str) -> str:
+        cleaned = re.sub(r"[^A-Za-z0-9]+", "_", str(project_name or "").strip())
+        cleaned = re.sub(r"_+", "_", cleaned).strip("_").lower()
+        if not cleaned:
+            raise ValueError("Please enter a project name before creating the project.")
+        return cleaned
+
+    @classmethod
+    def _project_root_name(cls, project_name: str) -> str:
+        return f"{cls._normalize_project_name(project_name)}_{PROJECT_ROOT_NAME}"
+
+    @classmethod
+    def _project_root(cls, parent_dir: Union[str, Path], project_name: str) -> Path:
+        return Path(parent_dir) / cls._project_root_name(project_name)
 
     @staticmethod
     def _project_paths(project_root: Union[str, Path]) -> dict[str, Path]:
@@ -176,8 +188,10 @@ class API:
     def _validate_project_root(self, project_root: Union[str, Path]) -> dict[str, Path]:
         paths = self._project_paths(project_root)
         root = paths["root"]
-        if root.name != PROJECT_ROOT_NAME:
-            raise ValueError(f"Project root must be the '{PROJECT_ROOT_NAME}' folder.")
+        if not root.name.endswith(f"_{PROJECT_ROOT_NAME}"):
+            raise ValueError(
+                f"Project root must end with '_{PROJECT_ROOT_NAME}'."
+            )
         if not root.is_dir():
             raise FileNotFoundError(f"Project root not found: {root}")
         required_dirs = [
@@ -294,12 +308,13 @@ class API:
         )
         return script_name, (unified_text + launcher).encode("utf-8")
 
-    def create_project_folder(self, parent_dir: str):
+    def create_project_folder(self, parent_dir: str, project_name: str):
         parent = Path(str(parent_dir or "").strip())
         if not parent.is_dir():
             raise FileNotFoundError(f"Parent folder not found: {parent_dir}")
 
-        paths = self._project_paths(self._project_root(parent))
+        normalized_project_name = self._normalize_project_name(project_name)
+        paths = self._project_paths(self._project_root(parent, normalized_project_name))
         created_paths: list[str] = []
         skipped_paths: list[str] = []
 
@@ -323,6 +338,7 @@ class API:
 
         return {
             "status": "success",
+            "project_name": normalized_project_name,
             "project_root": str(paths["root"]),
             "created_paths": created_paths,
             "skipped_paths": skipped_paths,
