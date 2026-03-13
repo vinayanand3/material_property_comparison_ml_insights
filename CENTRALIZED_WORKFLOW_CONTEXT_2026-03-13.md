@@ -24,10 +24,10 @@ The goal is to reduce file-picking friction and make the app project-driven inst
 
 The intended UX is now:
 
-1. User starts in `Templates & Scripts`
+1. User starts in `Create Project`
 2. User creates the project scaffold
 3. The app remembers that project root in background UI state
-4. Excel-to-slides, NX script writing, Mechanical outputs, and final presentation assembly all reuse that root automatically
+4. Excel-to-slides, NX screenshot script writing, Mechanical outputs, and final presentation assembly all reuse that root automatically
 
 We are intentionally moving away from repeated browse dialogs.
 
@@ -69,7 +69,7 @@ Behavior:
 
 The old loose-template export path was removed from the active UI and the old `export_templates_bundle()` backend method has also been removed.
 
-### 2. Bundle 2 NX project writing
+### 2. NX project writing
 
 Implemented in [api.py](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/api.py):
 
@@ -243,12 +243,12 @@ Main files:
 
 Current frontend rule:
 
-- when `Create Project And Download Templates` succeeds, `setProjectRootAcrossUi(projectRoot)` is called
+- when `Create Project` succeeds, `setProjectRootAcrossUi(projectRoot)` is called
 
 That background state currently populates hidden/shared fields for:
 
 - `excel-project-root`
-- `templates-project-root`
+- `nx-project-root`
 - `build-project-root`
 - `mech-project-root`
 
@@ -270,7 +270,7 @@ Additional frontend state behavior now implemented:
 
 The left sidebar has been reordered to:
 
-1. `Templates & Scripts`
+1. `Create Project`
 2. `Analysis`
 3. `PowerPoint Tools`
 4. `Intelligence`
@@ -286,31 +286,45 @@ The visible `PowerPoint Tools` section now contains only:
 
 The default app landing tab is now:
 
-- `Templates & Scripts`
+- `Create Project`
 
-### Templates & Scripts
+### Create Project
 
-Bundle 1:
+Current visible UX:
 
 - title:
-  - `Bundle 1 — Templates`
+  - `Create Project`
 - copy reduced to:
   - `Select the location to save the project files.`
 - button:
-  - `Create Project And Download Templates`
+  - `Create Project`
 
-Bundle 2:
+Additional visual aid now shown in the pane:
 
-- title:
-  - `Bundle 2 — NX Screenshots Script`
+- a scaffold preview under the button showing the folder structure that will be created
+- explanatory copy:
+  - `Clicking on the above button creates a material_comparision folder with the following structure:`
+
+### NX Screenshots
+
+This flow was moved out of `Create Project` and into its own Analysis tab.
+
+Current visible UX:
+
+- sidebar tab:
+  - `NX Screenshots`
+- pane title:
+  - `NX Screenshots`
+- card title:
+  - `NX Screenshots Scripts`
 - simplified yes/no confirmation flow:
   - `No, Open Parts List To Update`
   - `Yes, Continue`
 - no visible project-root browse
 - no visible workbook browse
-- project root is reused from Bundle 1 background state
+- project root is reused from background state set by `Create Project`
 
-Button styling adjustment:
+Button styling adjustment in this pane:
 
 - the `No, Open Parts List To Update` action now appears first
 - that `No` action is styled as a solid blue button
@@ -394,6 +408,18 @@ Implementation files:
 - [web/index.html](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/index.html)
 - [web/js/app.js](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/js/app.js)
 
+### Header project-root display refinement
+
+The persistent header project-root display was refined further after the initial rollout.
+
+Current behavior:
+
+- it remains visible after project creation and reload
+- it stays embedded within the header rather than reading like a floating card
+- the filesystem path is shown inside a smaller inner pill for readability
+- the full path is available as a hover tooltip
+- `Open` and `Reset` remain visible as compact header actions
+
 ### User guide rewrite
 
 The user guide was substantially updated to match the simplified centralized workflow.
@@ -435,8 +461,9 @@ Important rendering fix:
    - open/reset controls
    - local storage persistence
 
-4. Bundle 2 should write files directly into the project
-   - no zip download for NX script flow
+4. NX screenshot script writing should be its own analysis step
+   - separate from project creation
+   - still project-root-driven
 
 5. Excel and NX should both guard against stale `model_parts_list.xlsx`
    - user must explicitly confirm they updated it
@@ -505,6 +532,9 @@ Future edits should preserve:
 - the centralized project-root workflow
 - the detailed `Dev Setup` and `Build Executable` instructions
 - the `Understanding Results` section
+- the current tab names:
+  - `Create Project`
+  - `NX Screenshots`
 
 ## Current file areas touched in this thread
 

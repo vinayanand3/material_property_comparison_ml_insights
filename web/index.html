@@ -41,7 +41,7 @@
 
   <!-- ── Sidebar navigation ─────────────────────────────────────────── -->
   <nav class="sidebar">
-    <div class="sidebar-section-label">Templates and Scripts</div>
+    <div class="sidebar-section-label">Project Setup</div>
 
     <button class="nav-btn" data-tab="templates">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -50,7 +50,7 @@
         <path d="M12 11v6"/>
         <path d="M9.5 14.5 12 17l2.5-2.5"/>
       </svg>
-      Templates &amp; Scripts
+      Create Project
     </button>
 
     <div class="separator" style="margin:8px 0;"></div>
@@ -82,6 +82,15 @@
         <line x1="3" y1="9" x2="21" y2="9"/>
       </svg>
       Chemistry
+    </button>
+
+    <button class="nav-btn" data-tab="nx">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+        <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+        <path d="M8 15l2.5-3 2 2.5 3-4"/>
+      </svg>
+      NX Screenshots
     </button>
 
     <div class="separator" style="margin:8px 0;"></div>
@@ -439,6 +448,54 @@
       </div>
     </div>
 
+    <div class="tab-pane" id="pane-nx">
+      <div class="pane-header">
+        <h2>NX Screenshots</h2>
+        <p>Write the NX screenshot script into the active project so CAD images can be captured before presentation build.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">NX Screenshots Scripts</div>
+          <div class="card-body templates-card-body">
+            <input type="hidden" id="nx-project-root">
+            <div class="templates-note">
+              Did you update the model parts list in <code>01_Template/model_parts_list.xlsx</code>?
+            </div>
+            <div class="action-bar choice-actions" style="padding:0;margin-top:12px;">
+              <button class="btn btn-choice-open" type="button" id="nx-parts-open-btn" onclick="openNxModelPartsList()" disabled>No, Open Parts List To Update</button>
+              <button class="btn btn-primary" type="button" id="nx-parts-confirm-btn" onclick="confirmNxPartsReady()" disabled>Yes, Continue</button>
+            </div>
+
+            <div id="nx-script-options" style="display:none;margin-top:14px;">
+              <div class="field">
+                <label>Script Type</label>
+                <select id="nx-script-type">
+                  <option value="component" selected>Component Level</option>
+                  <option value="vehicle">Vehicle Level</option>
+                </select>
+              </div>
+              <div class="field" id="nx-vehicle-field" style="display:none;">
+                <label>Vehicle assembly description  <span class="field-hint">(optional)</span></label>
+                <input type="text" id="nx-vehicle-part" placeholder="Example: 4660_DIT_P42S_SUBASM">
+              </div>
+              <div class="templates-note" id="nx-vehicle-note" style="display:none;">
+                If provided, the downloaded vehicle-level script will use this assembly description as the always-show reference identifier. If left blank, the vehicle script keeps its default.
+              </div>
+            </div>
+
+            <div class="action-bar templates-actions">
+              <button class="btn btn-primary" type="button" id="nx-write-btn" onclick="downloadNxScriptsBundle()" disabled>Write Selected NX Script Into Project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
     <!-- ════════════════════════════════════════════════════════════════
          TAB 6 — ML Insights
     ════════════════════════════════════════════════════════════════════ -->
@@ -571,58 +628,36 @@
     </div>
 
     <!-- ════════════════════════════════════════════════════════════════
-         TAB 8 — Templates and Scripts
+         TAB 8 — Create Project
     ════════════════════════════════════════════════════════════════════ -->
     <div class="tab-pane active" id="pane-templates">
       <div class="pane-header">
-        <h2>Templates &amp; Scripts</h2>
-        <p>Download starter files for PowerPoint workflows and NX screenshot capture. These are editable working copies for your own use.</p>
+        <h2>Create Project</h2>
+        <p>Create the project folder and starter files used by the analysis and presentation workflow.</p>
       </div>
 
       <div class="pane-body">
         <div class="card">
-          <div class="card-title">Bundle 1 — Templates</div>
           <div class="card-body templates-card-body">
             <div class="templates-copy">
               <div class="templates-lead">Select the location to save the project files.</div>
             </div>
             <div class="action-bar templates-actions">
-              <button class="btn btn-primary" type="button" onclick="createProjectFolder()">Create Project And Download Templates</button>
+              <button class="btn btn-primary" type="button" onclick="createProjectFolder()">Create Project</button>
             </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Bundle 2 — NX Screenshots Script</div>
-          <div class="card-body templates-card-body">
-            <input type="hidden" id="templates-project-root">
-            <div class="templates-note">
-              Did you update the model parts list in <code>01_Template/model_parts_list.xlsx</code>?
-            </div>
-            <div class="action-bar choice-actions" style="padding:0;margin-top:12px;">
-              <button class="btn btn-choice-open" type="button" id="templates-parts-open-btn" onclick="openTemplatesModelPartsList()" disabled>No, Open Parts List To Update</button>
-              <button class="btn btn-primary" type="button" id="templates-parts-confirm-btn" onclick="confirmTemplatesPartsReady()" disabled>Yes, Continue</button>
-            </div>
-
-            <div id="templates-script-options" style="display:none;margin-top:14px;">
-              <div class="field">
-                <label>Script Type</label>
-                <select id="templates-script-type">
-                  <option value="component" selected>Component Level</option>
-                  <option value="vehicle">Vehicle Level</option>
-                </select>
+            <div class="project-scaffold-preview">
+              <div class="project-scaffold-copy">
+                <div class="project-scaffold-title">Project scaffold created by the app</div>
+                <div class="project-scaffold-note">Clicking on the above button creates a <code>material_comparision</code> folder with the following structure:</div>
               </div>
-              <div class="field" id="templates-vehicle-field" style="display:none;">
-                <label>Vehicle assembly description  <span class="field-hint">(optional)</span></label>
-                <input type="text" id="templates-vehicle-part" placeholder="Example: 4660_DIT_P42S_SUBASM">
-              </div>
-              <div class="templates-note" id="templates-vehicle-note" style="display:none;">
-                If provided, the downloaded vehicle-level script will use this assembly description as the always-show reference identifier. If left blank, the vehicle script keeps its default.
-              </div>
-            </div>
-
-            <div class="action-bar templates-actions">
-              <button class="btn btn-primary" type="button" id="templates-write-nx-btn" onclick="downloadNxScriptsBundle()" disabled>Write Selected NX Script Into Project</button>
+              <pre class="project-scaffold-tree">material_comparision/
+├── 01_Template/
+│   ├── template.pptx
+│   └── model_parts_list.xlsx
+├── 02_CAD/
+│   └── NX screenshots structured/
+├── 03_Mechanical/
+└── 04_Output/</pre>
             </div>
           </div>
         </div>

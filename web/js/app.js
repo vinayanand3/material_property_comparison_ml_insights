@@ -34,6 +34,11 @@
       runButtons: ['chem-box-btn', 'chem-stat-btn', 'chem-sum-btn'],
       toastName: 'Chemistry Analysis',
     },
+    nx: {
+      paneId: 'pane-nx',
+      runButtons: ['nx-parts-open-btn', 'nx-parts-confirm-btn', 'nx-write-btn'],
+      toastName: 'NX Screenshots',
+    },
     build: {
       paneId: 'pane-build',
       progressId: 'build-pb',
@@ -59,6 +64,7 @@
       excel: false,
       mechanical: false,
       chemistry: false,
+      nx: false,
       build: false,
       ml: false,
     },
@@ -98,6 +104,7 @@
     const pathEl = byId('project-banner-path');
     const hasProject = !!projectRoot;
     if (pathEl) pathEl.textContent = projectRoot || '';
+    if (pathEl) pathEl.title = projectRoot || '';
     if (banner) banner.classList.toggle('hidden', !hasProject);
   }
 
@@ -396,17 +403,17 @@
     state.projectRoot = projectRoot || '';
     persistProjectRoot(state.projectRoot);
     setValueIfPresent('excel-project-root', projectRoot);
-    setValueIfPresent('templates-project-root', projectRoot);
+    setValueIfPresent('nx-project-root', projectRoot);
     setValueIfPresent('build-project-root', projectRoot);
     setValueIfPresent('mech-project-root', projectRoot);
     syncProjectBanner(state.projectRoot);
-    setTemplatesPartsReady(false);
+    setNxPartsReady(false);
     const excelYesBtn = byId('excel-confirm-yes-btn');
     const excelNoBtn = byId('excel-confirm-no-btn');
     if (excelYesBtn) excelYesBtn.disabled = !projectRoot;
     if (excelNoBtn) excelNoBtn.disabled = !projectRoot;
-    const nxYesBtn = byId('templates-parts-confirm-btn');
-    const nxNoBtn = byId('templates-parts-open-btn');
+    const nxYesBtn = byId('nx-parts-confirm-btn');
+    const nxNoBtn = byId('nx-parts-open-btn');
     if (nxYesBtn) nxYesBtn.disabled = !projectRoot;
     if (nxNoBtn) nxNoBtn.disabled = !projectRoot;
   }
@@ -433,29 +440,29 @@
     showToast('Active project root was reset.', 'success');
   }
 
-  function setTemplatesPartsReady(ready) {
-    const options = byId('templates-script-options');
-    const writeBtn = byId('templates-write-nx-btn');
+  function setNxPartsReady(ready) {
+    const options = byId('nx-script-options');
+    const writeBtn = byId('nx-write-btn');
     if (options) options.style.display = ready ? '' : 'none';
     if (writeBtn) writeBtn.disabled = !ready;
   }
 
-  function confirmTemplatesPartsReady() {
-    const projectRoot = byId('templates-project-root')?.value?.trim() || '';
+  function confirmNxPartsReady() {
+    const projectRoot = byId('nx-project-root')?.value?.trim() || '';
     if (!projectRoot) {
       showToast('Create or choose the material_comparision project root first.', 'error');
       return;
     }
-    setTemplatesPartsReady(true);
+    setNxPartsReady(true);
   }
 
-  async function openTemplatesModelPartsList() {
-    const projectRoot = byId('templates-project-root')?.value?.trim() || '';
+  async function openNxModelPartsList() {
+    const projectRoot = byId('nx-project-root')?.value?.trim() || '';
     if (!projectRoot) {
       showToast('Create the material_comparision project first.', 'error');
       return;
     }
-    setTemplatesPartsReady(false);
+    setNxPartsReady(false);
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
       const result = await window.pywebview.api.open_project_model_parts_list(projectRoot);
@@ -489,9 +496,9 @@
   async function downloadNxScriptsBundle() {
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
-      const scriptType = byId('templates-script-type')?.value || 'component';
-      const vehiclePart = byId('templates-vehicle-part')?.value?.trim() || '';
-      const projectRoot = byId('templates-project-root')?.value?.trim() || '';
+      const scriptType = byId('nx-script-type')?.value || 'component';
+      const vehiclePart = byId('nx-vehicle-part')?.value?.trim() || '';
+      const projectRoot = byId('nx-project-root')?.value?.trim() || '';
       if (!projectRoot) throw new Error('Please select the material_comparision project root.');
       const result = await window.pywebview.api.write_nx_bundle_into_project(projectRoot, scriptType, vehiclePart, '');
       if (result?.error) throw new Error(result.error);
@@ -501,11 +508,11 @@
     }
   }
 
-  function syncTemplatesScriptUi() {
-    const scriptType = byId('templates-script-type')?.value || 'component';
+  function syncNxScriptUi() {
+    const scriptType = byId('nx-script-type')?.value || 'component';
     const showVehicle = scriptType === 'vehicle';
-    const vehicleField = byId('templates-vehicle-field');
-    const vehicleNote = byId('templates-vehicle-note');
+    const vehicleField = byId('nx-vehicle-field');
+    const vehicleNote = byId('nx-vehicle-note');
     if (vehicleField) vehicleField.style.display = showVehicle ? '' : 'none';
     if (vehicleNote) vehicleNote.style.display = showVehicle ? '' : 'none';
   }
@@ -748,14 +755,14 @@
     });
 
     appendLog('excel', 'UI initialized. Select files and start the workflow.', 'info');
-    syncTemplatesScriptUi();
-    setTemplatesPartsReady(false);
+    syncNxScriptUi();
+    setNxPartsReady(false);
     const excelYesBtn = byId('excel-confirm-yes-btn');
     const excelNoBtn = byId('excel-confirm-no-btn');
     if (excelYesBtn) excelYesBtn.disabled = true;
     if (excelNoBtn) excelNoBtn.disabled = true;
-    const nxYesBtn = byId('templates-parts-confirm-btn');
-    const nxNoBtn = byId('templates-parts-open-btn');
+    const nxYesBtn = byId('nx-parts-confirm-btn');
+    const nxNoBtn = byId('nx-parts-open-btn');
     if (nxYesBtn) nxYesBtn.disabled = true;
     if (nxNoBtn) nxNoBtn.disabled = true;
     syncProjectBanner('');
@@ -777,8 +784,8 @@
     window.openActiveProjectRoot = openActiveProjectRoot;
     window.resetProjectRoot = resetProjectRoot;
     window.confirmExcelProjectReady = confirmExcelProjectReady;
-    window.confirmTemplatesPartsReady = confirmTemplatesPartsReady;
-    window.openTemplatesModelPartsList = openTemplatesModelPartsList;
+    window.confirmNxPartsReady = confirmNxPartsReady;
+    window.openNxModelPartsList = openNxModelPartsList;
     window.downloadNxScriptsBundle = downloadNxScriptsBundle;
     window.runChemBoxplots = runChemBoxplots;
     window.runChemStatlines = runChemStatlines;
@@ -795,7 +802,7 @@
     wireNavigation();
     wireConsoleResizers();
     exposeGlobals();
-    byId('templates-script-type')?.addEventListener('change', syncTemplatesScriptUi);
+    byId('nx-script-type')?.addEventListener('change', syncNxScriptUi);
     initDefaults();
   });
 })();

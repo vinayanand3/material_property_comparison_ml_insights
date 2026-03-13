@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Materials Engineering - Simplified Workflow User Guide</title>
+  <title>Materials Engineering - User Guide</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -729,7 +729,7 @@
         <h1>Materials Engineering User Guide</h1>
         <p>
           This application uses one centralized project folder, one persistent active project root,
-          and one clear end-to-end flow: create templates, generate analysis outputs,
+          and one clear end-to-end flow: create the project, generate analysis outputs,
           prepare CAD screenshots, and build the final presentation.
         </p>
         <div class="hero-pills">
@@ -739,7 +739,7 @@
           <span class="hero-pill">📑 PowerPoint Build Workflow</span>
         </div>
         <div class="workflow">
-          <span class="workflow-step">Templates &amp; Scripts</span>
+          <span class="workflow-step">Create Project</span>
           <span class="workflow-arrow">→</span>
           <span class="workflow-step">Excel to Slides</span>
           <span class="workflow-arrow">→</span>
@@ -817,7 +817,7 @@
           <ul class="check-list">
             <li>Open <code>MaterialsEngineering.exe</code> on Windows if you have the packaged build.</li>
             <li>Use the application directly without Python setup.</li>
-            <li>Follow the project workflow starting from <code>Templates &amp; Scripts</code>.</li>
+            <li>Follow the project workflow starting from <code>Create Project</code>.</li>
           </ul>
         </div>
         <div class="card">
@@ -954,9 +954,9 @@
         <div class="step-card">
           <div class="step-num">1</div>
           <div>
-            <h3>Create the project in Templates &amp; Scripts</h3>
+            <h3>Create the project in Create Project</h3>
             <p>
-              Click <code>Create Project And Download Templates</code>, choose a parent folder, and let the app create
+              Click <code>Create Project</code>, choose a parent folder, and let the app create
               <code>material_comparision</code>. The app then remembers that project root automatically.
             </p>
           </div>
@@ -1001,7 +1001,7 @@
           <div>
             <h3>Prepare CAD screenshots</h3>
             <p>
-              In Templates &amp; Scripts, write the selected NX script into the project. Run that script in NX so the
+              In <code>NX Screenshots</code>, write the selected NX script into the project. Run that script in NX so the
               structured screenshots are exported into <code>02_CAD/NX screenshots structured/</code>.
             </p>
           </div>
@@ -1120,8 +1120,8 @@
         <div class="card">
           <h3>Step A: Create the project scaffold</h3>
           <ul class="check-list">
-            <li>Open the app. It should start on <code>Templates &amp; Scripts</code>.</li>
-            <li>Click <code>Create Project And Download Templates</code>.</li>
+            <li>Open the app. It should start on <code>Create Project</code>.</li>
+            <li>Click <code>Create Project</code>.</li>
             <li>Choose the parent directory where you want the project to live.</li>
             <li>Confirm that the project root appears in the top header.</li>
             <li>Use the header <code>Open</code> button if you want to inspect the folder in Finder/File Explorer.</li>
@@ -1131,7 +1131,7 @@
         <div class="card">
           <h3>Step B: Update the model parts list</h3>
           <ul class="check-list">
-            <li>In Templates &amp; Scripts or Excel to Slides, use the <code>No, Open Parts List To Update</code> button if you need to edit the workbook.</li>
+            <li>In <code>NX Screenshots</code> or <code>Excel to Slides</code>, use the <code>No, Open Parts List To Update</code> button if you need to edit the workbook.</li>
             <li>Fill in the required part and material information in <code>01_Template/model_parts_list.xlsx</code>.</li>
             <li>Make sure the workbook contains the <code>Part Number</code> column used by the NX flow.</li>
             <li>Save the workbook before running downstream steps.</li>
@@ -1178,7 +1178,7 @@
         <div class="card">
           <h3>Step F: NX screenshot preparation</h3>
           <ul class="check-list">
-            <li>Go back to <code>Templates &amp; Scripts</code>.</li>
+            <li>Open <code>NX Screenshots</code>.</li>
             <li>Confirm the model parts list is up to date.</li>
             <li>Select the NX script type: component level or vehicle level.</li>
             <li>Click <code>Write Selected NX Script Into Project</code>.</li>
@@ -1208,26 +1208,27 @@
       <div class="eyebrow">Tabs</div>
       <h2>What each tab does</h2>
       <p class="lead">
-        The sidebar order is intentional. Start in Templates, then move through analysis, then presentation tools.
+        The sidebar order is intentional. Start with project creation, then move through analysis, then presentation tools.
       </p>
 
       <div class="tab-mock">
         <div class="tab-mock-bar">
-          <button class="tab-mock-btn active" type="button" data-guide-tab="templates">Templates &amp; Scripts</button>
+          <button class="tab-mock-btn active" type="button" data-guide-tab="templates">Create Project</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="excel">Excel to Slides</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="mechanical">Mechanical</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="chemistry">Chemistry</button>
+          <button class="tab-mock-btn" type="button" data-guide-tab="nx">NX Screenshots</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="build">Copy Boxplots and CAD</button>
         </div>
 
         <div class="tab-mock-panel active" data-guide-panel="templates">
-          <h3>Templates &amp; Scripts</h3>
+          <h3>Create Project</h3>
           <p>This is the starting point for the project workflow and the default landing tab when the app opens.</p>
           <ul>
             <li>Create the <code>material_comparision</code> project scaffold.</li>
             <li>Seed <code>01_Template/template.pptx</code> and <code>01_Template/model_parts_list.xlsx</code>.</li>
-            <li>Write the NX script and <code>parts.csv</code> directly into <code>02_CAD/</code>.</li>
-            <li>Reuse the project root automatically in downstream tabs.</li>
+            <li>Show the scaffold preview so users can see what will be created before clicking the button.</li>
+            <li>Reuse the project root automatically in downstream tabs after creation.</li>
           </ul>
         </div>
 
@@ -1264,6 +1265,17 @@
           </ul>
         </div>
 
+        <div class="tab-mock-panel" data-guide-panel="nx">
+          <h3>NX Screenshots</h3>
+          <p>This tab prepares the NX script used to capture CAD screenshots for the final presentation.</p>
+          <ul>
+            <li>Uses the active project root shown in the top header.</li>
+            <li>Prompts you to confirm that <code>01_Template/model_parts_list.xlsx</code> is updated.</li>
+            <li>Supports both component-level and vehicle-level NX script generation.</li>
+            <li>Writes the script and supporting files into <code>02_CAD/</code>.</li>
+          </ul>
+        </div>
+
         <div class="tab-mock-panel" data-guide-panel="build">
           <h3>Copy Boxplots and CAD</h3>
           <p>This is the final assembly step for the presentation workflow.</p>
@@ -1287,8 +1299,8 @@
           </thead>
           <tbody>
             <tr>
-              <td><code>Templates &amp; Scripts</code></td>
-              <td>Create the centralized project and write the NX script into it</td>
+              <td><code>Create Project</code></td>
+              <td>Create the centralized project scaffold and starter files</td>
               <td>Default landing tab. Also the first place to verify the project root flow.</td>
             </tr>
             <tr>
@@ -1305,6 +1317,11 @@
               <td><code>Chemistry</code></td>
               <td>Create chemistry comparison plots and summaries</td>
               <td>Card order is input folder, reference values, then plot size.</td>
+            </tr>
+            <tr>
+              <td><code>NX Screenshots</code></td>
+              <td>Write the NX screenshot script into <code>02_CAD</code></td>
+              <td>Uses the active project root and the shared model parts list workbook.</td>
             </tr>
             <tr>
               <td><code>Copy Boxplots and CAD</code></td>

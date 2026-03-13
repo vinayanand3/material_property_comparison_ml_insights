@@ -127,6 +127,7 @@ body::after {
   align-items: center;
   gap: 14px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .header-badge {
@@ -161,37 +162,43 @@ body::after {
 
 .project-banner {
   min-width: 0;
-  max-width: 58%;
+  width: min(700px, 46vw);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin-left: auto;
-  padding: 7px 10px 7px 14px;
-  border-radius: var(--r-md);
-  background: rgba(6, 14, 31, .68);
-  border: 1px solid rgba(96, 165, 250, .18);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  padding: 5px 8px 5px 10px;
+  border-radius: 12px;
+  background: rgba(5, 14, 34, .42);
+  border: 1px solid rgba(96, 165, 250, .12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
 }
 
 .project-banner-copy {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 3px;
+  flex: 1 1 auto;
 }
 
 .project-banner-label {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: .8px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--blue-100);
+  color: rgba(219,234,254,.84);
 }
 
 .project-banner-path {
-  color: #fff;
-  font-size: 12px;
-  line-height: 1.35;
+  color: #f8fbff;
+  font-size: 11px;
+  line-height: 1.25;
+  font-family: var(--font-mono);
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(148,163,184,.12);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -200,7 +207,7 @@ body::after {
 .project-banner-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -495,26 +502,27 @@ body::after {
 }
 
 .btn-header-action {
-  height: 28px;
-  padding: 0 12px;
+  height: 27px;
+  padding: 0 11px;
   border-radius: var(--r-full);
-  background: rgba(59,130,246,.16);
+  background: rgba(59,130,246,.12);
   color: #fff;
-  border: 1px solid rgba(147,197,253,.34);
-  font-size: 12px;
+  border: 1px solid rgba(147,197,253,.26);
+  font-size: 11.5px;
   font-weight: 600;
   box-shadow: none;
+  min-width: 0;
 }
 .btn-header-action:hover {
-  background: rgba(59,130,246,.28);
+  background: rgba(59,130,246,.2);
 }
 
 .btn-header-reset {
-  background: rgba(239,68,68,.14);
-  border-color: rgba(252,165,165,.3);
+  background: rgba(239,68,68,.11);
+  border-color: rgba(252,165,165,.24);
 }
 .btn-header-reset:hover {
-  background: rgba(239,68,68,.24);
+  background: rgba(239,68,68,.18);
 }
 
 /* Browse — solid blue; file/folder pickers */
@@ -612,6 +620,51 @@ body::after {
 
 .templates-actions {
   padding-top: 2px;
+}
+
+.project-scaffold-preview {
+  margin-top: 4px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(180deg, rgba(15, 31, 61, 0.04) 0%, rgba(15, 31, 61, 0.02) 100%),
+    var(--slate-50);
+  border: 1px solid var(--slate-200);
+}
+
+.project-scaffold-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.project-scaffold-title {
+  color: var(--slate-800);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.project-scaffold-note {
+  color: var(--slate-600);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.project-scaffold-tree {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+  color: #edf4ff;
+  border: 1px solid rgba(96, 165, 250, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre;
+  overflow-x: auto;
 }
 
 /* ── Progress ───────────────────────────────────────────────────────────── */
