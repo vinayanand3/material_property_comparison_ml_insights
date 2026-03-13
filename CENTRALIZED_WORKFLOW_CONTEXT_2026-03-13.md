@@ -132,6 +132,16 @@ Current implementation detail:
 
 Flat `NX screenshots/` is retired from the new centralized contract, but manual/legacy paths in the broader app have not been fully removed yet.
 
+Additional fix made after initial rollout:
+
+- generated NX launcher blocks now embed Python literals instead of JSON literals
+- this fixed the NX runtime error:
+  - `NameError: name 'true' is not defined`
+- implementation detail:
+  - script generation in [api.py](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/api.py) now renders:
+    - `main(profile_name=..., overrides=...)`
+  - using Python-safe `repr(...)` output rather than `json.dumps(...)`
+
 ### 4. CAD structured lookup adjustment
 
 Implemented in:
@@ -169,10 +179,13 @@ Current behavior:
    - `01_Template/template.pptx`
    - `02_CAD/NX screenshots structured/`
    - `03_Mechanical/`
-3. copy template into `04_Output/` with timestamped filename
-4. run CAD insertion first
-5. run boxplots insertion second
-6. save final PPT in `04_Output/`
+3. choose the build base presentation:
+   - prefer `01_Template/model_parts_list_updated.pptx` if it exists
+   - otherwise fall back to `01_Template/template.pptx`
+4. copy that base PPT into `04_Output/` with timestamped filename
+5. run CAD insertion first
+6. run boxplots insertion second
+7. save final PPT in `04_Output/`
 
 Note:
 
@@ -180,6 +193,12 @@ Note:
   - `Copy Boxplots and CAD`
 
 Backend API name is still `build_presentation(...)`.
+
+Reason for the later fix:
+
+- `Excel to Slides` writes the populated presentation to:
+  - `01_Template/model_parts_list_updated.pptx`
+- before this fix, the build step always started from the blank template and therefore produced output with no populated Excel-driven slide content
 
 ### 6. Mechanical centralized routing
 
@@ -261,11 +280,9 @@ In `PowerPoint Tools`, the combined tab label is now:
 
 - `Copy Boxplots and CAD`
 
-The button order inside `PowerPoint Tools` is now:
+The visible `PowerPoint Tools` section now contains only:
 
 1. `Copy Boxplots and CAD`
-2. `Copy Boxplots`
-3. `Copy CAD`
 
 The default app landing tab is now:
 
@@ -360,6 +377,49 @@ Implementation detail:
 
 - `build-project-root` still exists as a hidden field because JS/backend orchestration still depends on that shared project-root state
 
+### Removed visible PowerPoint tabs
+
+The following visible tabs were removed from the sidebar and page:
+
+- `Copy Boxplots`
+- `Copy CAD`
+
+Reason:
+
+- the simplified centralized workflow now uses only the combined final-build path
+- the backend code paths still exist, but the standalone visible UI entry points were removed
+
+Implementation files:
+
+- [web/index.html](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/index.html)
+- [web/js/app.js](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/js/app.js)
+
+### User guide rewrite
+
+The user guide was substantially updated to match the simplified centralized workflow.
+
+Main file:
+
+- [USER_GUIDE.html](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/USER_GUIDE.html)
+
+Current guide coverage includes:
+
+- colorful banner and feature-card presentation aligned with the earlier user guide style
+- centralized workflow explanation
+- launch instructions
+- required input data
+- folder structure and example input layout
+- baseline / reference file conventions
+- interactive tab-style explanation of current app sections
+- `Understanding Results`
+- `Dev Setup`
+- `Build Executable`
+
+Important rendering fix:
+
+- inline `code` styling was adjusted so it no longer makes `<pre>` blocks unreadable
+- this was needed for folder trees, shell commands, and PyInstaller examples
+
 ## Important design decisions made in this thread
 
 1. The project root name is fixed:
@@ -399,9 +459,9 @@ Need to decide whether:
 - Mechanical should remain partially manual for selecting source Excel folder
 - or whether the source Excel location should also be standardized under the project root
 
-### B. End-to-end validation
+### B. End-to-end validation / regression checks
 
-Not yet fully verified in one real project:
+Major path has now been verified in a real user flow:
 
 - create project
 - update `model_parts_list.xlsx`
@@ -411,7 +471,16 @@ Not yet fully verified in one real project:
 - run Mechanical into `03_Mechanical/`
 - run `Copy Boxplots and CAD`
 
-This should be tested on a real sample project before cleanup/commit.
+This now works after the two follow-up fixes above:
+
+- NX launcher Python literal fix
+- build base PPT preference for `model_parts_list_updated.pptx`
+
+Still worth doing later:
+
+- regression testing on another machine
+- verify user-guide rendering visually after all style/content changes
+- confirm no hidden dependency on the removed standalone PowerPoint tabs
 
 ### C. Potential cleanup
 
@@ -426,11 +495,16 @@ One example still present:
 - `build_presentation(project_root, log_level)` still accepts `log_level`
 - the simplified UI no longer exposes a visible build log-level selector
 
-### D. Worktree note
+### D. Documentation maintenance
 
-At one point during this thread, `model_parts_list.xlsx` showed as modified in git status.
-I did not intentionally edit that workbook in the latest UI-copy-only steps.
-That file should be checked carefully before committing.
+The user guide changed rapidly during this thread.
+
+Future edits should preserve:
+
+- the colorful old-guide-inspired visual style
+- the centralized project-root workflow
+- the detailed `Dev Setup` and `Build Executable` instructions
+- the `Understanding Results` section
 
 ## Current file areas touched in this thread
 
@@ -440,6 +514,7 @@ Primary files:
 - [web/index.html](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/index.html)
 - [web/js/app.js](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/js/app.js)
 - [web/css/styles.css](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/web/css/styles.css)
+- [USER_GUIDE.html](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/USER_GUIDE.html)
 - [NX_CAD_related/NX_screenshots_unified.py](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/NX_CAD_related/NX_screenshots_unified.py)
 - [logic/Copy_CAD_to_presentation.py](/Users/vinay/Documents/35_codex/Material_Properties_comparison_ML/logic/Copy_CAD_to_presentation.py)
 
@@ -453,8 +528,12 @@ If opening a new thread, start from:
 
 1. Read this file
 2. Inspect current git status
-3. Verify whether `model_parts_list.xlsx` has intended or unintended local modifications
+3. Confirm current branch and recent commits, especially:
+   - `07b9535 Remove standalone PowerPoint tool tabs`
+   - `dbe68b1 Use Excel-generated presentation during build`
+   - `45a5a2c Fix generated NX script Python literals`
+   - `a26f570 Update user guide for simplified workflow`
 4. Continue with:
-   - finishing the centralized UI cleanup
-   - end-to-end testing
-   - then commit once behavior is stable
+   - any remaining UI cleanup only if new issues are found
+   - cross-machine regression testing
+   - final merge preparation once behavior is stable

@@ -1200,8 +1200,8 @@
 
       <div class="callout tip">
         <strong>Recommended practice</strong>
-        Use <code>Copy Boxplots</code> and <code>Copy CAD</code> only when you need to test those steps separately.
-        For normal project work, the preferred final step is <code>Copy Boxplots and CAD</code>.
+        Use <code>Copy Boxplots and CAD</code> as the normal final step. The simplified interface now centers the
+        presentation flow around the combined build rather than separate visible CAD-only or boxplots-only tabs.
       </div>
     </section>
 
@@ -1219,8 +1219,6 @@
           <button class="tab-mock-btn" type="button" data-guide-tab="mechanical">Mechanical</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="chemistry">Chemistry</button>
           <button class="tab-mock-btn" type="button" data-guide-tab="build">Copy Boxplots and CAD</button>
-          <button class="tab-mock-btn" type="button" data-guide-tab="boxplots">Copy Boxplots</button>
-          <button class="tab-mock-btn" type="button" data-guide-tab="cad">Copy CAD</button>
         </div>
 
         <div class="tab-mock-panel active" data-guide-panel="templates">
@@ -1277,28 +1275,6 @@
             <li>Writes the finished PowerPoint into <code>04_Output/</code>.</li>
           </ul>
         </div>
-
-        <div class="tab-mock-panel" data-guide-panel="boxplots">
-          <h3>Copy Boxplots</h3>
-          <p>This is the boxplots-only insertion tool and is mainly useful for isolated checks.</p>
-          <ul>
-            <li>Lets you pick a PPTX manually.</li>
-            <li>Lets you point to a Mechanical root folder or a parent folder above multiple grade folders.</li>
-            <li>Searches recursively for valid Mechanical output combinations.</li>
-            <li>Useful when you want to validate the boxplots step without CAD insertion.</li>
-          </ul>
-        </div>
-
-        <div class="tab-mock-panel" data-guide-panel="cad">
-          <h3>Copy CAD</h3>
-          <p>This is the CAD-only insertion tool and remains useful when validating placeholder mapping.</p>
-          <ul>
-            <li>Lets you pick a PPTX manually.</li>
-            <li>Lets you point to a CAD image folder manually.</li>
-            <li>Supports the structured screenshot lookup used by the centralized flow.</li>
-            <li>Useful for troubleshooting CAD image placement separately from boxplots.</li>
-          </ul>
-        </div>
       </div>
 
       <div class="table-wrap">
@@ -1335,16 +1311,6 @@
               <td><code>Copy Boxplots and CAD</code></td>
               <td>Preferred final assembly step</td>
               <td>Uses the active project root from the top header.</td>
-            </tr>
-            <tr>
-              <td><code>Copy Boxplots</code></td>
-              <td>Insert only boxplots and summary content into a presentation</td>
-              <td>Useful for isolated testing or partial workflows.</td>
-            </tr>
-            <tr>
-              <td><code>Copy CAD</code></td>
-              <td>Insert only CAD images into a presentation</td>
-              <td>Useful when you want to validate placeholder mapping separately.</td>
             </tr>
             <tr>
               <td><code>ML Insights (Coming Soon)</code></td>
