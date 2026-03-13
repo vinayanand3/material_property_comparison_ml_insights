@@ -34,22 +34,6 @@
       runButtons: ['chem-box-btn', 'chem-stat-btn', 'chem-sum-btn'],
       toastName: 'Chemistry Analysis',
     },
-    cad: {
-      paneId: 'pane-cad',
-      progressId: 'cad-pb',
-      statusId: 'cad-status',
-      logId: 'cad-log',
-      runButtons: ['cad-run-btn'],
-      toastName: 'Copy CAD',
-    },
-    boxplots: {
-      paneId: 'pane-boxplots',
-      progressId: 'bp-pb',
-      statusId: 'bp-status',
-      logId: 'bp-log',
-      runButtons: ['bp-run-btn'],
-      toastName: 'Copy Boxplots',
-    },
     build: {
       paneId: 'pane-build',
       progressId: 'build-pb',
@@ -75,8 +59,6 @@
       excel: false,
       mechanical: false,
       chemistry: false,
-      cad: false,
-      boxplots: false,
       build: false,
       ml: false,
     },
@@ -598,58 +580,6 @@
     }
   }
 
-  async function runCopyCad() {
-    try {
-      if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
-      const pptxIn = byId('cad-pptx')?.value?.trim() || '';
-      const imgDir = byId('cad-imgdir')?.value?.trim() || '';
-      const logLevel = byId('cad-loglevel')?.value || 'INFO';
-      if (!pptxIn || !imgDir) throw new Error('Please select both input PPTX and images folder.');
-
-      setRunning('cad', true, 'Starting CAD image insertion...');
-      setProgress('cad', 5);
-      appendLog('cad', 'Dispatching Copy CAD task...', 'info');
-
-      await window.pywebview.api.run_copy_cad({
-        pptx_in: pptxIn,
-        img_dir: imgDir,
-        log_level: logLevel,
-      });
-    } catch (err) {
-      setRunning('cad', false);
-      setProgress('cad', 0);
-      setStatus('cad', 'Error');
-      appendLog('cad', fmtError(err), 'error');
-      showToast(fmtError(err), 'error');
-    }
-  }
-
-  async function runCopyBoxplots() {
-    try {
-      if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
-      const pptxIn = byId('bp-pptx')?.value?.trim() || '';
-      const gradesRoot = byId('bp-gradesdir')?.value?.trim() || '';
-      const logLevel = byId('bp-loglevel')?.value || 'INFO';
-      if (!pptxIn) throw new Error('Please select input PPTX.');
-
-      setRunning('boxplots', true, 'Starting boxplots insertion...');
-      setProgress('boxplots', 5);
-      appendLog('boxplots', 'Dispatching Copy Boxplots task...', 'info');
-
-      await window.pywebview.api.run_copy_boxplots({
-        pptx_in: pptxIn,
-        grades_root: gradesRoot,
-        log_level: logLevel,
-      });
-    } catch (err) {
-      setRunning('boxplots', false);
-      setProgress('boxplots', 0);
-      setStatus('boxplots', 'Error');
-      appendLog('boxplots', fmtError(err), 'error');
-      showToast(fmtError(err), 'error');
-    }
-  }
-
   async function runBuildPresentation() {
     try {
       if (!(await waitForPywebview())) throw new Error('PyWebView bridge not ready.');
@@ -853,8 +783,6 @@
     window.runChemBoxplots = runChemBoxplots;
     window.runChemStatlines = runChemStatlines;
     window.runChemSummary = runChemSummary;
-    window.runCopyCad = runCopyCad;
-    window.runCopyBoxplots = runCopyBoxplots;
     window.runBuildPresentation = runBuildPresentation;
     window.runMlInsights = runMlInsights;
     window.clearLog = clearLog;
