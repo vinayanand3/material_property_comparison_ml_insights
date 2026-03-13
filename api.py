@@ -423,6 +423,11 @@ class API:
             base_root = Path(folder)
         return base_root / f"{grade}_{current_dir}_{thickness_dir}"
 
+    @staticmethod
+    def _excel_updated_pptx_path(paths: dict[str, Path]) -> Path:
+        workbook = paths["model_parts_list"]
+        return workbook.with_name(f"{workbook.stem}_updated.pptx")
+
     # ── Excel → PPT ────────────────────────────────────────────────────────
 
     def run_excel_to_ppt(self, excel_path: str, pptx_path: str):
@@ -892,9 +897,15 @@ class API:
                 final_ppt = paths["output_dir"] / f"presentation_{timestamp}.pptx"
                 cad_ppt = paths["output_dir"] / f"presentation_{timestamp}__cad_tmp.pptx"
                 boxplots_ppt = paths["output_dir"] / f"presentation_{timestamp}__boxplots_tmp.pptx"
+                excel_updated_ppt = self._excel_updated_pptx_path(paths)
+                source_ppt = excel_updated_ppt if excel_updated_ppt.is_file() else paths["template_pptx"]
 
-                self._progress("build", 10, "Copying template…")
-                shutil.copy2(paths["template_pptx"], final_ppt)
+                self._progress("build", 10, "Copying base presentation…")
+                shutil.copy2(source_ppt, final_ppt)
+                if source_ppt == excel_updated_ppt:
+                    self._log("build", f"Using Excel-generated presentation as base: {source_ppt}")
+                else:
+                    self._log("build", f"Excel-generated presentation not found; using template as base: {source_ppt}")
                 self._log("build", f"Working presentation: {final_ppt}")
 
                 self._progress("build", 35, "Inserting CAD screenshots…")
