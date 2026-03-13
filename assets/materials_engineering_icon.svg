@@ -1,0 +1,41 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="0.55" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="152" y1="168" x2="360" y2="344" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="140" y1="318" x2="380" y2="204" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22C55E"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="shadow" x="74" y="58" width="364" height="396" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)"/>
+  <rect x="32" y="32" width="448" height="448" rx="104" stroke="#E0F2FE" stroke-opacity="0.7" stroke-width="8"/>
+
+  <g filter="url(#shadow)">
+    <path d="M152 150C152 140.059 160.059 132 170 132H318L360 174V338C360 347.941 351.941 356 342 356H170C160.059 356 152 347.941 152 338V150Z" fill="url(#metal)"/>
+    <path d="M318 132L360 174H332C324.268 174 318 167.732 318 160V132Z" fill="#E2E8F0"/>
+    <rect x="182" y="188" width="146" height="14" rx="7" fill="#93C5FD"/>
+    <rect x="182" y="226" width="118" height="12" rx="6" fill="#BFDBFE"/>
+    <rect x="182" y="258" width="96" height="12" rx="6" fill="#BFDBFE"/>
+    <rect x="182" y="290" width="124" height="12" rx="6" fill="#BFDBFE"/>
+  </g>
+
+  <path d="M142 330L204 286L253 308L324 228L382 186" stroke="url(#accent)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="142" cy="330" r="18" fill="#F8FAFC" stroke="#16A34A" stroke-width="10"/>
+  <circle cx="204" cy="286" r="18" fill="#F8FAFC" stroke="#22C55E" stroke-width="10"/>
+  <circle cx="253" cy="308" r="18" fill="#F8FAFC" stroke="#84CC16" stroke-width="10"/>
+  <circle cx="324" cy="228" r="18" fill="#F8FAFC" stroke="#F59E0B" stroke-width="10"/>
+  <circle cx="382" cy="186" r="18" fill="#F8FAFC" stroke="#F97316" stroke-width="10"/>
+
+  <path d="M126 392H386" stroke="#E0F2FE" stroke-opacity="0.95" stroke-width="18" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materials Engineering · Property Comparison Suite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a56db'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='24' font-weight='700' fill='white'%3EME%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- HEADER                                                                 -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-badge">ME</div>
+      <div class="header-text">
+        <div class="header-title">Materials Engineering</div>
+        <div class="header-subtitle">Property Comparison Suite</div>
+      </div>
+    </div>
+    <div class="project-banner hidden" id="project-banner">
+      <div class="project-banner-copy">
+        <div class="project-banner-label">Active Project Root</div>
+        <div class="project-banner-path" id="project-banner-path"></div>
+      </div>
+      <div class="project-banner-actions">
+        <button class="btn btn-header-action" type="button" id="project-open-btn" onclick="openActiveProjectRoot()">Open</button>
+        <button class="btn btn-header-action btn-header-reset" type="button" id="project-reset-btn" onclick="resetProjectRoot()">Reset</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN  (sidebar + content)                                             -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- ── Sidebar navigation ─────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-section-label">Templates and Scripts</div>
+
+    <button class="nav-btn" data-tab="templates">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+        <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/>
+        <path d="M12 11v6"/>
+        <path d="M9.5 14.5 12 17l2.5-2.5"/>
+      </svg>
+      Templates &amp; Scripts
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Analysis</div>
+
+    <button class="nav-btn" data-tab="excel">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Excel to Slides
+    </button>
+
+    <button class="nav-btn" data-tab="mechanical">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+      </svg>
+      Mechanical
+    </button>
+
+    <button class="nav-btn" data-tab="chemistry">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v11l-4 4h14l-4-4V3"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+      </svg>
+      Chemistry
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">PowerPoint Tools</div>
+
+    <button class="nav-btn" data-tab="build">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3v12"/>
+        <path d="M7 10l5 5 5-5"/>
+        <path d="M5 21h14"/>
+      </svg>
+      Copy Boxplots and CAD
+    </button>
+
+    <button class="nav-btn" data-tab="boxplots">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6"  y1="20" x2="6"  y2="14"/>
+        <line x1="2"  y1="20" x2="22" y2="20"/>
+      </svg>
+      Copy Boxplots
+    </button>
+
+    <button class="nav-btn" data-tab="cad">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18M9 21V9"/>
+      </svg>
+      Copy CAD
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Intelligence</div>
+
+    <button class="nav-btn" data-tab="ml">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="5" r="2"/>
+        <circle cx="5"  cy="19" r="2"/>
+        <circle cx="19" cy="19" r="2"/>
+        <path d="M12 7v4M12 11l-5.5 6M12 11l5.5 6"/>
+      </svg>
+      ML Insights (Coming Soon)
+    </button>
+
+    <div class="separator" style="margin:8px 0;"></div>
+    <div class="sidebar-section-label">Help</div>
+
+    <button class="nav-btn" data-tab="help">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2-3 4"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Help
+    </button>
+
+  </nav>
+
+  <!-- ── Tab content ────────────────────────────────────────────────── -->
+  <div class="content">
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 1 — Excel to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-excel">
+      <div class="pane-header">
+        <h2>Excel to Slides</h2>
+        <p>Create slides from the current project template and model parts list.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Project Workflow</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <input type="hidden" id="excel-project-root">
+            <div class="templates-note">
+              Have you updated <code>01_Template/model_parts_list.xlsx</code> with the required parts and material information?
+            </div>
+            <div class="action-bar choice-actions" style="padding:0;">
+              <button class="btn btn-choice-open" type="button" id="excel-confirm-no-btn" onclick="confirmExcelProjectReady(false)" disabled>No, Open Parts List To Update</button>
+              <button class="btn btn-primary" type="button" id="excel-confirm-yes-btn" onclick="confirmExcelProjectReady(true)" disabled>Yes, Generate Slides</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="excel-pb"></div></div>
+          <span class="progress-label" id="excel-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('excel')">Clear</button>
+          </div>
+          <div class="console" id="excel-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 2 — Mechanical Properties
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-mechanical">
+      <div class="pane-header">
+        <h2>Mechanical Properties</h2>
+        <p>Score and rank processes by yield strength, tensile strength, and elongation against specification limits.</p>
+      </div>
+
+      <div class="pane-body">
+        <input type="hidden" id="mech-project-root">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Select the mass production data for specific grade.</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files and centralized Mechanical outputs</label>
+                <input type="text" id="mech-folder" readonly placeholder="Select folder with .xlsx process data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('mech-folder')">Browse</button>
+            </div>
+            <div class="templates-note mt-2">
+              The app will create boxplots under the appropriate <code>&lt;Grade&gt;_&lt;Current Process Path or Current_process&gt;_&lt;Thickness Range&gt;</code> folders.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" id="mech-copyboxplots-fields">
+          <div class="field">
+            <label>Grade</label>
+            <input type="text" id="mech-export-grade" placeholder="Example: SP121B">
+          </div>
+          <div class="field">
+            <label>Current Process Path  <span class="field-hint">(optional)</span></label>
+            <input type="text" id="mech-export-current" placeholder="Defaults to Current_process if blank">
+          </div>
+        </div>
+
+        <!-- Thickness -->
+        <div class="card">
+          <div class="card-title">Thickness Range (mm)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Minimum (≥)</label>
+              <input type="number" id="mech-t-min" placeholder="e.g. 0.6" step="any">
+            </div>
+            <div class="field">
+              <label>Maximum (&lt;)</label>
+              <input type="number" id="mech-t-max" placeholder="e.g. 0.8" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Spec limits -->
+        <div class="card">
+          <div class="card-title">Specification Limits</div>
+          <div class="card-body grid-4">
+            <div class="field">
+              <label>YP Min (MPa)</label>
+              <input type="number" id="mech-yp-min" placeholder="125" step="any">
+            </div>
+            <div class="field">
+              <label>YP Max (MPa)</label>
+              <input type="number" id="mech-yp-max" placeholder="215" step="any">
+            </div>
+            <div class="field">
+              <label>TS Min (MPa)</label>
+              <input type="number" id="mech-ts-min" placeholder="270" step="any">
+            </div>
+            <div class="field">
+              <label>TS Max (MPa)</label>
+              <input type="number" id="mech-ts-max" step="any">
+            </div>
+            <div class="field">
+              <label>El Min (%)</label>
+              <input type="number" id="mech-el-min" placeholder="42" step="any">
+            </div>
+            <div class="field">
+              <label>El Max (%)</label>
+              <input type="number" id="mech-el-max" placeholder="51" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Plot settings + sort -->
+        <div class="card-row">
+          <div class="card" style="flex:2">
+            <div class="card-title">Plot Size  (W × H in inches)</div>
+            <div class="card-body grid-2">
+              <div class="field">
+                <label>Width</label>
+                <input type="number" id="mech-bw" value="10" step="any">
+              </div>
+              <div class="field">
+                <label>Height</label>
+                <input type="number" id="mech-bh" value="2.5" step="any">
+              </div>
+            </div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="card-title">Sort Order</div>
+            <div class="card-body">
+              <div class="field">
+                <label>Rank by score</label>
+                <select id="mech-sort">
+                  <option value="desc">Descending (best first)</option>
+                  <option value="asc">Ascending</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary"   id="mech-run-btn"  onclick="runMechanicalBoxplots()">Generate Box Plots</button>
+          <button class="btn btn-secondary" id="mech-line-btn" onclick="runMechanicalLineGraphs()">Generate Line Graphs</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="mech-pb"></div></div>
+          <span class="progress-label" id="mech-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('mechanical')">Clear</button>
+          </div>
+          <div class="console" id="mech-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 3 — Chemistry Properties
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-chemistry">
+      <div class="pane-header">
+        <h2>Chemistry Properties</h2>
+        <p>Visualise chemical composition (C, Si, Mn, P, S, Ceq) across process routes.</p>
+      </div>
+
+      <div class="pane-body">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Input Folder</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files</label>
+                <input type="text" id="chem-folder" readonly placeholder="Select folder with .xlsx chemistry data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('chem-folder')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference values -->
+        <div class="card">
+          <div class="card-title">Reference Values  (optional — used by stat-line plots)</div>
+          <div class="card-body grid-3">
+            <div class="field">
+              <label>C Reference</label>
+              <input type="number" id="chem-ref-c" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Si Reference</label>
+              <input type="number" id="chem-ref-si" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Mn Reference</label>
+              <input type="number" id="chem-ref-mn" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>P Reference</label>
+              <input type="number" id="chem-ref-p" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>S Reference</label>
+              <input type="number" id="chem-ref-s" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>Ceq Reference</label>
+              <input type="number" id="chem-ref-ceq" placeholder="optional" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Plot size -->
+        <div class="card">
+          <div class="card-title">Plot Size  (W × H in inches)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Width</label>
+              <input type="number" id="chem-w" value="5" step="any">
+            </div>
+            <div class="field">
+              <label>Height</label>
+              <input type="number" id="chem-h" value="5" step="any">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary"   id="chem-box-btn"  onclick="runChemBoxplots()">Generate Boxplots</button>
+          <button class="btn btn-secondary" id="chem-stat-btn" onclick="runChemStatlines()">Generate Stat Lines</button>
+          <button class="btn btn-secondary" id="chem-sum-btn"  onclick="runChemSummary()">Generate Summary Table</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="chem-pb"></div></div>
+          <span class="progress-label" id="chem-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('chemistry')">Clear</button>
+          </div>
+          <div class="console" id="chem-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 4 — Copy CAD to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-cad">
+      <div class="pane-header">
+        <h2>Copy CAD to Slides</h2>
+        <p>Insert CAD screenshots into a PowerPoint presentation matched by part number.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Inputs</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Input PPTX</label>
+                <input type="text" id="cad-pptx" readonly placeholder="Select the PowerPoint file to update…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('cad-pptx',['PowerPoint Files (*.pptx)','All files (*.*)'])">Browse</button>
+            </div>
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Images Folder</label>
+                <input type="text" id="cad-imgdir" readonly placeholder="Select folder containing CAD screenshots…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('cad-imgdir')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Options</div>
+          <div class="card-body" style="max-width:280px;">
+            <div class="field">
+              <label>Log Level</label>
+              <select id="cad-loglevel">
+                <option value="INFO" selected>INFO</option>
+                <option value="DEBUG">DEBUG</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="cad-run-btn" onclick="runCopyCad()">Insert CAD Screenshots</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="cad-pb"></div></div>
+          <span class="progress-label" id="cad-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('cad')">Clear</button>
+          </div>
+          <div class="console" id="cad-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 5 — Copy Boxplots to Slides
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-boxplots">
+      <div class="pane-header">
+        <h2>Copy Boxplots to Slides</h2>
+        <p>Automatically insert generated boxplot images and summary tables into a presentation.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Inputs</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Input PPTX</label>
+                <input type="text" id="bp-pptx" readonly placeholder="Select the PowerPoint file to update…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFile('bp-pptx',['PowerPoint Files (*.pptx)','All files (*.*)'])">Browse</button>
+            </div>
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Mechanical Boxplots Root Folder  <span style="font-weight:400;color:#94a3b8">(optional)</span></label>
+                <input type="text" id="bp-gradesdir" readonly placeholder="Select the centralized Mechanical root folder (optional)…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('bp-gradesdir')">Browse</button>
+            </div>
+            <div class="templates-note">
+              Select the same root folder used in the Mechanical tab, or a parent folder above multiple grade folders. The app will search recursively below that folder for combos named like <code>&lt;Grade&gt;_&lt;Current&gt;_&lt;Thickness Range&gt;</code>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Options</div>
+          <div class="card-body" style="max-width:280px;">
+            <div class="field">
+              <label>Log Level</label>
+              <select id="bp-loglevel">
+                <option value="INFO" selected>INFO</option>
+                <option value="DEBUG">DEBUG</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="bp-run-btn" onclick="runCopyBoxplots()">Insert Boxplots &amp; Summary</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="bp-pb"></div></div>
+          <span class="progress-label" id="bp-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('boxplots')">Clear</button>
+          </div>
+          <div class="console" id="bp-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 6 — Build Presentation
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-build">
+      <div class="pane-header">
+        <h2>Copy Boxplots and CAD</h2>
+        <p>Assemble the final PowerPoint from the centralized project root using structured CAD screenshots and Mechanical outputs.</p>
+      </div>
+
+      <div class="pane-body">
+        <input type="hidden" id="build-project-root">
+        <div class="card">
+          <div class="card-title">Build Presentation</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="action-bar" style="padding:0;">
+              <button class="btn btn-primary" id="build-run-btn" onclick="runBuildPresentation()">Build Presentation</button>
+            </div>
+            <div class="templates-note" style="margin-top:0;">
+              This uses the active project root shown in the top header and builds the presentation from the available CAD screenshots in <code>02_CAD/NX screenshots structured/</code> and boxplots in <code>03_Mechanical/</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="build-pb"></div></div>
+          <span class="progress-label" id="build-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('build')">Clear</button>
+          </div>
+          <div class="console" id="build-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 6 — ML Insights
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-ml">
+      <div class="pane-header">
+        <h2>ML Insights (Coming Soon)</h2>
+        <p>Preview an in-progress Random Forest workflow for estimating Quality Index from mechanical &amp; chemistry features.</p>
+      </div>
+
+      <div class="pane-body">
+        <!-- Folder -->
+        <div class="card">
+          <div class="card-title">Input Folder</div>
+          <div class="card-body">
+            <div class="file-row">
+              <div class="field" style="flex:1">
+                <label>Folder containing Excel files</label>
+                <input type="text" id="ml-folder" readonly placeholder="Select folder with .xlsx process data…">
+              </div>
+              <button class="btn btn-browse" onclick="browseFolder('ml-folder')">Browse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thickness -->
+        <div class="card">
+          <div class="card-title">Thickness Range (mm)</div>
+          <div class="card-body grid-2">
+            <div class="field">
+              <label>Minimum (≥)</label>
+              <input type="number" id="ml-t-min" value="0.6" step="any">
+            </div>
+            <div class="field">
+              <label>Maximum (&lt;)</label>
+              <input type="number" id="ml-t-max" value="0.8" step="any">
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference values -->
+        <div class="card">
+          <div class="card-title">Reference Values  (Specification Limits)</div>
+          <div class="card-body grid-4">
+            <div class="field">
+              <label>YP Min (MPa)</label>
+              <input type="number" id="ml-yp-min" value="135" step="any">
+            </div>
+            <div class="field">
+              <label>YP Max (MPa)</label>
+              <input type="number" id="ml-yp-max" value="225" step="any">
+            </div>
+            <div class="field">
+              <label>TS Min (MPa)</label>
+              <input type="number" id="ml-ts-min" value="270" step="any">
+            </div>
+            <div class="field">
+              <label>TS Max (MPa)</label>
+              <input type="number" id="ml-ts-max" placeholder="optional" step="any">
+            </div>
+            <div class="field">
+              <label>El Min (%)</label>
+              <input type="number" id="ml-el-min" value="41" step="any">
+            </div>
+            <div class="field">
+              <label>El Max (%)</label>
+              <input type="number" id="ml-el-max" value="50" step="any">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="ml-run-btn" onclick="runMlInsights()">Run ML Insights (Coming Soon)</button>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track"><div class="progress-fill" id="ml-pb"></div></div>
+          <span class="progress-label" id="ml-status">Ready</span>
+        </div>
+        <div class="console-wrapper">
+          <div class="console-resizer" aria-hidden="true" title="Drag to resize console"></div>
+          <div class="console-header">
+            <span>Console Output</span>
+            <button class="console-clear" onclick="clearLog('ml')">Clear</button>
+          </div>
+          <div class="console" id="ml-log"></div>
+        </div>
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 7 — Help
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane" id="pane-help">
+      <div class="pane-header">
+        <h2>Help &amp; Documentation</h2>
+        <p>Open the full user guide for workflow instructions, file conventions, troubleshooting, and build notes.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">User Guide</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="field">
+              <label>What you will find</label>
+              <div style="color:#64748b;font-size:14px;line-height:1.7;">
+                Tab-by-tab walkthroughs, baseline file naming rules, expected outputs, troubleshooting notes, source-code setup, and executable build instructions.
+              </div>
+            </div>
+            <div class="action-bar" style="padding:0;">
+              <button class="btn btn-secondary" type="button" onclick="openDocs()">Open User Guide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">When to use this section</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;color:#64748b;font-size:14px;line-height:1.7;">
+            <div>If you are preparing input files for the first time.</div>
+            <div>If you need the exact meaning of a tab, button, or output file.</div>
+            <div>If you are packaging the application into an executable for team distribution.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         TAB 8 — Templates and Scripts
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane active" id="pane-templates">
+      <div class="pane-header">
+        <h2>Templates &amp; Scripts</h2>
+        <p>Download starter files for PowerPoint workflows and NX screenshot capture. These are editable working copies for your own use.</p>
+      </div>
+
+      <div class="pane-body">
+        <div class="card">
+          <div class="card-title">Bundle 1 — Templates</div>
+          <div class="card-body templates-card-body">
+            <div class="templates-copy">
+              <div class="templates-lead">Select the location to save the project files.</div>
+            </div>
+            <div class="action-bar templates-actions">
+              <button class="btn btn-primary" type="button" onclick="createProjectFolder()">Create Project And Download Templates</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Bundle 2 — NX Screenshots Script</div>
+          <div class="card-body templates-card-body">
+            <input type="hidden" id="templates-project-root">
+            <div class="templates-note">
+              Did you update the model parts list in <code>01_Template/model_parts_list.xlsx</code>?
+            </div>
+            <div class="action-bar choice-actions" style="padding:0;margin-top:12px;">
+              <button class="btn btn-choice-open" type="button" id="templates-parts-open-btn" onclick="openTemplatesModelPartsList()" disabled>No, Open Parts List To Update</button>
+              <button class="btn btn-primary" type="button" id="templates-parts-confirm-btn" onclick="confirmTemplatesPartsReady()" disabled>Yes, Continue</button>
+            </div>
+
+            <div id="templates-script-options" style="display:none;margin-top:14px;">
+              <div class="field">
+                <label>Script Type</label>
+                <select id="templates-script-type">
+                  <option value="component" selected>Component Level</option>
+                  <option value="vehicle">Vehicle Level</option>
+                </select>
+              </div>
+              <div class="field" id="templates-vehicle-field" style="display:none;">
+                <label>Vehicle assembly description  <span class="field-hint">(optional)</span></label>
+                <input type="text" id="templates-vehicle-part" placeholder="Example: 4660_DIT_P42S_SUBASM">
+              </div>
+              <div class="templates-note" id="templates-vehicle-note" style="display:none;">
+                If provided, the downloaded vehicle-level script will use this assembly description as the always-show reference identifier. If left blank, the vehicle script keeps its default.
+              </div>
+            </div>
+
+            <div class="action-bar templates-actions">
+              <button class="btn btn-primary" type="button" id="templates-write-nx-btn" onclick="downloadNxScriptsBundle()" disabled>Write Selected NX Script Into Project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="watermark">Created by Vinay Bhaskarla</div>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .app-body -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
