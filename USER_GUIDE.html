@@ -726,11 +726,11 @@
   <header class="hero" id="top">
     <div class="hero-inner">
       <div>
-        <h1>Simplified Workflow User Guide</h1>
+        <h1>Materials Engineering User Guide</h1>
         <p>
-          This app now uses one centralized project folder, one persistent active project root,
-          and one recommended end-to-end flow: create templates, generate analysis outputs,
-          prepare CAD screenshots, and then build the final presentation.
+          This application uses one centralized project folder, one persistent active project root,
+          and one clear end-to-end flow: create templates, generate analysis outputs,
+          prepare CAD screenshots, and build the final presentation.
         </p>
         <div class="hero-pills">
           <span class="hero-pill">📊 Mechanical Properties</span>
@@ -760,7 +760,7 @@
       <p class="lead">
         This desktop application helps materials and manufacturing teams compare process routes, generate
         mechanical and chemistry visuals, prepare CAD screenshots, and assemble PowerPoint reporting outputs
-        with much less manual file handling.
+        in a structured project workflow.
       </p>
 
       <div class="cards">
@@ -798,7 +798,7 @@
 
       <div class="callout info">
         <strong>Important</strong>
-        The active project root shown in the top header is the source of truth for the simplified workflow.
+        The active project root shown in the top header is the source of truth for the application workflow.
         If the wrong project is active, use the header <code>Open</code> button to verify it or <code>Reset</code>
         to clear it before continuing.
       </div>
@@ -817,7 +817,7 @@
           <ul class="check-list">
             <li>Open <code>MaterialsEngineering.exe</code> on Windows if you have the packaged build.</li>
             <li>Use the application directly without Python setup.</li>
-            <li>Follow the centralized workflow starting from <code>Templates &amp; Scripts</code>.</li>
+            <li>Follow the project workflow starting from <code>Templates &amp; Scripts</code>.</li>
           </ul>
         </div>
         <div class="card">
@@ -1022,7 +1022,7 @@
 
     <section id="folders">
       <div class="eyebrow">Folder Structure</div>
-      <h2>Centralized project folder layout</h2>
+      <h2>Project folder layout</h2>
       <p class="lead">
         The app expects the following structure under the project root. The folder name is fixed and should be
         <code>material_comparision</code>.
@@ -1123,7 +1123,7 @@
             <li>Open the app. It should start on <code>Templates &amp; Scripts</code>.</li>
             <li>Click <code>Create Project And Download Templates</code>.</li>
             <li>Choose the parent directory where you want the project to live.</li>
-            <li>Confirm that the project root now appears in the top header.</li>
+            <li>Confirm that the project root appears in the top header.</li>
             <li>Use the header <code>Open</code> button if you want to inspect the folder in Finder/File Explorer.</li>
           </ul>
         </div>
@@ -1200,16 +1200,15 @@
 
       <div class="callout tip">
         <strong>Recommended practice</strong>
-        Use <code>Copy Boxplots and CAD</code> as the normal final step. The simplified interface now centers the
-        presentation flow around the combined build rather than separate visible CAD-only or boxplots-only tabs.
+        Use <code>Copy Boxplots and CAD</code> as the standard final step for presentation assembly.
       </div>
     </section>
 
     <section id="tabs">
       <div class="eyebrow">Tabs</div>
-      <h2>What each tab does now</h2>
+      <h2>What each tab does</h2>
       <p class="lead">
-        The current sidebar order is intentional. Start in Templates, then move through analysis, then presentation tools.
+        The sidebar order is intentional. Start in Templates, then move through analysis, then presentation tools.
       </p>
 
       <div class="tab-mock">
@@ -1223,7 +1222,7 @@
 
         <div class="tab-mock-panel active" data-guide-panel="templates">
           <h3>Templates &amp; Scripts</h3>
-          <p>This is the starting point for the centralized workflow and the default landing tab when the app opens.</p>
+          <p>This is the starting point for the project workflow and the default landing tab when the app opens.</p>
           <ul>
             <li>Create the <code>material_comparision</code> project scaffold.</li>
             <li>Seed <code>01_Template/template.pptx</code> and <code>01_Template/model_parts_list.xlsx</code>.</li>
@@ -1234,7 +1233,7 @@
 
         <div class="tab-mock-panel" data-guide-panel="excel">
           <h3>Excel to Slides</h3>
-          <p>This tab uses the active project root and removes the old file-picker flow.</p>
+          <p>This tab uses the active project root and runs the workbook-to-presentation step from the project folder.</p>
           <ul>
             <li>Prompts you to confirm whether the parts list workbook is up to date.</li>
             <li>Uses <code>01_Template/model_parts_list.xlsx</code> as the Excel source.</li>
@@ -1245,7 +1244,7 @@
 
         <div class="tab-mock-panel" data-guide-panel="mechanical">
           <h3>Mechanical</h3>
-          <p>This tab still lets you choose the source Excel folder manually, but it centralizes the output side.</p>
+          <p>This tab lets you choose the source Excel folder and writes analysis outputs into the project structure.</p>
           <ul>
             <li>Generates boxplots, ranking CSVs, detail CSVs, and summary images.</li>
             <li>Writes outputs under <code>03_Mechanical/&lt;Grade&gt;_&lt;Current&gt;_&lt;ThicknessRange&gt;</code>.</li>
@@ -1256,9 +1255,9 @@
 
         <div class="tab-mock-panel" data-guide-panel="chemistry">
           <h3>Chemistry</h3>
-          <p>This tab focuses on chemistry comparisons and retains a manual source-folder selection flow.</p>
+          <p>This tab focuses on chemistry comparisons and uses a selected source-data folder.</p>
           <ul>
-            <li>Current card order is input folder, reference values, then plot size.</li>
+            <li>The cards are arranged as input folder, reference values, then plot size.</li>
             <li>Generates chemistry boxplots across process paths.</li>
             <li>Generates stat-line plots when reference values are provided.</li>
             <li>Generates a chemistry summary table image when needed.</li>
@@ -1267,7 +1266,7 @@
 
         <div class="tab-mock-panel" data-guide-panel="build">
           <h3>Copy Boxplots and CAD</h3>
-          <p>This is the preferred final assembly step in the simplified workflow.</p>
+          <p>This is the final assembly step for the presentation workflow.</p>
           <ul>
             <li>Uses the active project root shown in the top header.</li>
             <li>Reads CAD screenshots from <code>02_CAD/NX screenshots structured/</code>.</li>
@@ -1295,7 +1294,7 @@
             <tr>
               <td><code>Excel to Slides</code></td>
               <td>Populate slides from <code>01_Template/model_parts_list.xlsx</code></td>
-              <td>No visible file picker in the simplified flow.</td>
+              <td>Runs directly from the active project root.</td>
             </tr>
             <tr>
               <td><code>Mechanical</code></td>
@@ -1326,7 +1325,7 @@
       <div class="eyebrow">Tips and Troubleshooting</div>
       <h2>How to avoid the most common issues</h2>
       <p class="lead">
-        Most workflow failures come from using the wrong project root, stale workbook contents, or missing generated files.
+        Most workflow failures come from using the wrong project root, outdated workbook contents, or missing generated files.
       </p>
 
       <div class="grid-2">
@@ -1344,8 +1343,8 @@
         <div class="card">
           <h3>When to use Reset in the header</h3>
           <ul class="feature-list">
-            <li>You started a new job and do not want to keep using the previous project.</li>
-            <li>You reopened the app and the saved root is no longer the correct one.</li>
+            <li>You started a new job and do not want to keep using the earlier project.</li>
+            <li>You reopened the app and the saved root is not the correct one.</li>
             <li>You want to intentionally clear the background project state before choosing a new location.</li>
           </ul>
         </div>
@@ -1353,8 +1352,8 @@
 
       <div class="callout warn">
         <strong>Important limitation</strong>
-        The Mechanical tab still requires you to choose the source Excel folder manually. The output side is centralized,
-        but the input source is not yet fully standardized under the project root.
+        The Mechanical tab requires you to choose the source Excel folder manually. The output side writes into the
+        project structure, but the input source is selected separately.
       </div>
 
       <div class="callout danger">
@@ -1600,7 +1599,7 @@ ls</code></pre>
 
   <div class="footer">
     Materials Engineering · Property Comparison Suite<br />
-    Simplified centralized workflow guide for the current desktop UI.
+    User guide for the Materials Engineering desktop application.
   </div>
   <script>
     (() => {
