@@ -4,6 +4,8 @@ Desktop application for comparing steel manufacturing process routes from Excel 
 
 The current primary UI is a `pywebview` desktop app backed by HTML/CSS/JS. All engineering logic remains in Python under `logic/`.
 
+Try the [read-only MCP server](materials-mcp/README.md) to compare synthetic steel grades and rank fictional suppliers using the existing scoring functions.
+
 ## What the application does
 
 Given a folder with one Excel file per process path, the application can:
